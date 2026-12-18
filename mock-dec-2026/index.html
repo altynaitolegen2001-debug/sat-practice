@@ -214,7 +214,7 @@ main{flex:1;display:flex;min-height:0}
 
 <script>
 // ---------- config ----------
-const API = ''; // Google Apps Script web app URL (leaderboard + teacher sheet)
+const API = 'https://script.google.com/macros/s/AKfycbwcnt4JeL_yQfBGIBez1HHEwaa0RSU8CifF6TEn9ecHBCGO2z_VCispP2GwczvpZ3vc/exec'; // Google Apps Script web app URL (leaderboard + teacher sheet)
 const SALT = 'sat1600mock|';
 const TIME = {rw:32*60, m:35*60, brk:10*60};
 const ROUTE = {rw:18, m:14}; // Module 1 correct needed for the harder Module 2
@@ -486,6 +486,8 @@ function reviewQ(i,j){
   openModal(h);fitImgs($('modalBox'));
 }
 
+// prefill name from Thinkific (?name={{first_name}} {{last_name}})
+(()=>{const n=new URLSearchParams(location.search).get('name');if(n&&!n.includes('{{')&&n.trim())$('nm').value=n.trim()})();
 // auto-resume within the same tab session
 (async()=>{const c=sessionStorage.getItem('satmock:code');if(c){$('code').value=c;$('fCode').requestSubmit()}})();
 </script>
