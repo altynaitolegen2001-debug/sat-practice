@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAT Adaptive Mock Test</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Serif:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+:root{--bg:#fff;--ink:#1b1b1b;--mute:#5b5f66;--line:#d4d6da;--soft:#f3f4f6;--blue:#2f49c6;--blueInk:#fff;--red:#c62828;--green:#1b7f3b;--flag:#c62828;--gold:#b8892a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans",system-ui,sans-serif;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+/* entry screens */
+.center{flex:1;display:grid;place-items:center;padding:24px;background:linear-gradient(180deg,#f5f7ff,#fff)}
+.card{width:min(520px,100%);background:#fff;border:1px solid var(--line);border-radius:16px;padding:28px;box-shadow:0 8px 30px #0001}
+.card h1{font-size:26px;margin:0 0 4px}
+.card p{color:var(--mute);margin:6px 0 16px}
+.card label{display:block;font-weight:600;margin:14px 0 6px}
+.card input{width:100%;font:18px "Noto Sans",sans-serif;padding:10px 12px;border:2px solid var(--line);border-radius:10px}
+.card input:focus{border-color:var(--blue);outline:none}
+.err{color:var(--red);font-size:14px;min-height:20px;margin-top:8px}
+.btn{background:var(--blue);color:var(--blueInk);border:0;border-radius:22px;padding:8px 22px;min-height:44px;font-weight:700}
+.btn.ghost{background:none;color:var(--blue);border:2px solid var(--blue)}
+.btn:disabled{opacity:.4;cursor:default}
+.card .btn{width:100%;margin-top:16px;font-size:17px}
+.steps{margin:10px 0 0;padding-left:20px;color:var(--ink)}
+.steps li{margin:4px 0}
+/* test chrome */
+.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:8px 20px;background:var(--soft);border-bottom:2px dashed var(--line)}
+.top h1{font-size:16px;margin:0;font-weight:700}
+.top .sub{font-size:14px;color:var(--mute);background:none;border:0;padding:0;text-decoration:underline}
+.clock{text-align:center}
+.clock b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.clock b.low{color:var(--red)}
+.clock button{font-size:12px;border:1px solid var(--line);background:#fff;border-radius:20px;padding:1px 12px;min-height:28px}
+.tools{display:flex;justify-content:flex-end;gap:4px;flex-wrap:wrap}
+.tool{background:none;border:0;border-radius:8px;padding:4px 10px;min-height:44px;display:flex;flex-direction:column;align-items:center;font-size:12px}
+.tool svg{width:22px;height:22px}
+.tool[aria-pressed=true]{background:#e4e8fb}
+main{flex:1;display:flex;min-height:0}
+.calc{flex:0 0 min(46%,560px);border-right:4px solid var(--line);display:none;flex-direction:column}
+.calc.on{display:flex}
+.calc iframe{flex:1;width:100%;border:0}
+.left,.right{flex:1;overflow:auto;padding:24px 28px 40px}
+.left{border-right:4px solid var(--line)}
+.single{flex:1;overflow:auto;padding:24px 20px 40px}
+.q{max-width:760px;margin:0 auto}
+.passage{font-family:"Noto Serif",Georgia,serif;font-size:17px;line-height:1.65;max-width:680px;margin:0 auto}
+.passage p{margin:0 0 12px}
+.passage p.b{padding-left:1.2em;text-indent:-1.2em;margin-bottom:6px}
+.passage img{max-width:100%;display:block;margin:8px auto}
+.passage u{text-decoration-thickness:1.5px;text-underline-offset:3px}
+.qbar{display:flex;align-items:center;gap:12px;background:var(--soft);border-bottom:2px dashed var(--line);margin-bottom:18px}
+.num{background:var(--ink);color:#fff;font-weight:700;padding:6px 12px;min-width:44px;text-align:center}
+.mark{background:none;border:0;display:flex;gap:6px;align-items:center;min-height:44px;font-size:15px}
+.mark svg{width:16px;height:20px}
+.mark[aria-pressed=true] path{fill:var(--flag)}
+.elim{margin-left:auto;border:1px solid var(--ink);background:none;border-radius:6px;font-size:13px;font-weight:700;padding:2px 8px;margin-right:8px;min-height:32px;text-decoration:line-through}
+.elim[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.stem{font-family:"Noto Serif",Georgia,serif;font-size:17px;margin:0 0 18px}
+.qimg{display:block;max-width:100%;margin:0 0 16px}
+.opts{display:grid;gap:12px;padding:0;margin:0;list-style:none}
+.opt{display:flex;align-items:center;gap:8px}
+.opt>button.ch{flex:1;display:flex;align-items:center;gap:14px;text-align:left;background:#fff;border:2px solid var(--line);border-radius:10px;padding:10px 14px;min-height:52px;font-family:"Noto Serif",Georgia,serif;font-size:16px}
+.opt>button.ch:hover{border-color:var(--ink)}
+.opt .l{flex:none;width:30px;height:30px;border:2px solid var(--ink);border-radius:50%;display:grid;place-items:center;font:700 14px "Noto Sans",sans-serif}
+.opt.sel>button.ch{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.opt.sel .l{background:var(--blue);border-color:var(--blue);color:#fff}
+.opt.x>button.ch{opacity:.45}
+.opt.x>button.ch .t{text-decoration:line-through}
+.opt .xb{flex:none;width:44px;height:44px;border:0;background:none;font-weight:700;text-decoration:line-through}
+.opt.x .xb{text-decoration:none;font-size:13px;color:var(--blue)}
+.opt.ok>button.ch{border-color:var(--green);box-shadow:0 0 0 2px var(--green)}
+.opt.bad>button.ch{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+.letters .ch{justify-content:center}
+.spr input{font:20px "Noto Sans",sans-serif;width:200px;padding:8px 10px;border:2px solid var(--ink);border-radius:8px}
+.spr .prev{margin-top:10px;font-size:15px}
+.sprdir{font-size:15px;max-width:640px;margin:0 auto}
+.sprdir h2{font-size:18px;margin:0 0 8px}
+.sprdir ul{padding-left:20px;margin:8px 0 14px}
+.sprdir li{margin:4px 0}
+.sprdir table{border-collapse:collapse;width:100%;font-size:15px}
+.sprdir th,.sprdir td{border:1px solid var(--ink);padding:6px 8px;text-align:center;vertical-align:middle}
+.sprdir th{background:var(--soft)}
+.sprdir td div{line-height:1.6}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-size:.9em;line-height:1.1}
+.frac span:first-child{border-bottom:1.5px solid currentColor;padding:0 2px}
+.bot{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:8px 20px;border-top:2px dashed var(--line);background:var(--soft)}
+.bot .who{font-weight:600;font-size:15px}
+.qnav{justify-self:center;background:var(--ink);color:#fff;border:0;border-radius:8px;padding:8px 16px;min-height:44px;font-weight:700;font-size:15px}
+.nav{justify-self:end;display:flex;gap:8px}
+.pop{position:fixed;inset:auto 0 70px 0;margin:0 auto;width:min(580px,94vw);background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 40px #0005;padding:18px;z-index:5}
+.pop h2{font-size:17px;margin:0 0 6px;text-align:center}
+.legend{display:flex;justify-content:center;gap:18px;font-size:13px;color:var(--mute);border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px;flex-wrap:wrap}
+.grid{display:flex;flex-wrap:wrap;gap:10px}
+.grid .cell{width:44px;flex:none}
+.letters .opts{grid-template-columns:repeat(4,1fr)}
+.qimg{width:auto}
+.cell{position:relative;height:44px;border:2px dashed var(--ink);background:#fff;color:var(--blue);font-weight:700;border-radius:4px}
+.cell.ans{border:2px solid var(--blue);background:var(--blue);color:#fff}
+.cell.cur::after{content:"";position:absolute;left:50%;top:-12px;transform:translateX(-50%);border:6px solid transparent;border-top-color:var(--ink)}
+.cell.fl::before{content:"";position:absolute;right:-6px;top:-7px;width:12px;height:14px;background:var(--flag);clip-path:polygon(0 0,100% 0,100% 100%,50% 70%,0 100%)}
+.cell.right{background:var(--green);border:2px solid var(--green);color:#fff}
+.cell.wrong{background:var(--red);border:2px solid var(--red);color:#fff}
+.cell.skip{border:2px solid var(--red);color:var(--red)}
+.pop .go{display:block;margin:14px auto 0}
+.modal{position:fixed;inset:0;background:#0007;display:grid;place-items:center;z-index:6;padding:16px}
+.box{background:#fff;border-radius:14px;max-width:760px;width:100%;max-height:90vh;overflow:auto;padding:22px}
+.box h2{margin:0 0 10px;font-size:20px}
+.box .row{display:flex;justify-content:flex-end;gap:10px;margin-top:16px;flex-wrap:wrap}
+.box img{max-width:100%}
+.check{max-width:760px;margin:0 auto;text-align:center}
+.check h2{font-size:30px;margin:6px 0}
+.check .cardx{border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:18px;text-align:left}
+.res{max-width:900px;margin:0 auto}
+.big{display:flex;gap:16px;flex-wrap:wrap;margin:16px 0 22px}
+.big div{flex:1 1 180px;border:1px solid var(--line);border-radius:14px;padding:14px 18px;font-size:14px;color:var(--mute)}
+.big b{display:block;font-size:40px;color:var(--ink);line-height:1.1}
+.big .tot{background:#eef1ff;border-color:#c9d1ff}
+.board{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}
+.board th,.board td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left}
+.board td.n{text-align:right;font-variant-numeric:tabular-nums}
+.board tr.me{background:#fff7dd;font-weight:700}
+.small{font-size:13px;color:var(--mute)}
+.secrev{margin:18px 0}
+.secrev h3{margin:0 0 8px}
+.brk{flex:1;display:grid;place-items:center;text-align:center;padding:20px}
+.brk b{font-size:56px;font-variant-numeric:tabular-nums;display:block}
+.ansline{margin-top:14px;padding:10px 14px;border-radius:8px;background:var(--soft)}
+@media (max-width:820px){main.two{flex-direction:column}.left{border-right:0;border-bottom:4px solid var(--line)}.left,.right{flex:none;overflow:visible}main.two{overflow:auto}}
+</style>
+</head>
+<body>
+
+<!-- 1. code -->
+<section id="sCode" class="center">
+  <form class="card" id="fCode" autocomplete="off">
+    <h1>SAT Mock Test</h1>
+    <p>Адаптивный пробник в формате Digital SAT: Reading &amp; Writing + Math, 2 модуля в каждой части.</p>
+    <label for="code">Код доступа / Қатысу коды</label>
+    <input id="code" placeholder="например DEC-0000" autocapitalize="characters" spellcheck="false">
+    <div class="err" id="codeErr" aria-live="polite"></div>
+    <button class="btn" id="codeBtn">Продолжить</button>
+    <p class="small" style="margin-top:14px">Код скажет преподаватель на уроке в Google Meet.</p>
+  </form>
+</section>
+
+<!-- 2. name -->
+<section id="sName" class="center" hidden>
+  <form class="card" id="fName" autocomplete="off">
+    <h1 id="testTitle">SAT Mock</h1>
+    <p>Напиши имя и фамилию, как в списке группы. Они появятся в рейтинге.</p>
+    <label for="nm">Имя и фамилия / Аты-жөні</label>
+    <input id="nm" maxlength="40" placeholder="Aruzhan Serikova">
+    <div class="err" id="nmErr" aria-live="polite"></div>
+    <ol class="steps">
+      <li>Reading &amp; Writing: 2 модуля по 27 вопросов, по 32 минуты.</li>
+      <li>Перерыв 10 минут.</li>
+      <li>Math: 2 модуля по 22 вопроса, по 35 минут. Desmos и Reference sheet есть.</li>
+      <li>Второй модуль сложнее или легче, смотря как ты решишь первый, как в настоящем SAT.</li>
+      <li>Можно возвращаться к вопросам внутри модуля. В прошлый модуль вернуться нельзя.</li>
+      <li>В конце увидишь примерный балл из 1600 и рейтинг группы.</li>
+    </ol>
+    <button class="btn">Начать тест</button>
+  </form>
+</section>
+
+<!-- 3. test -->
+<section id="sTest" hidden style="flex:1;display:flex;flex-direction:column;min-height:0">
+  <header class="top">
+    <div><h1 id="modTitle">Section 1, Module 1: Reading and Writing</h1><button class="sub" id="dirBtn">Directions ▾</button></div>
+    <div class="clock"><b id="clock">32:00</b><button id="hideClock">Hide</button></div>
+    <div class="tools">
+      <button class="tool" id="calcBtn" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h4"/></svg>Calculator</button>
+      <button class="tool" id="refBtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20 12 4l8 16z"/><path d="M8 14h8"/></svg>Reference</button>
+    </div>
+  </header>
+  <main id="stage">
+    <div class="calc" id="calc"></div>
+    <div id="body" style="flex:1;display:flex;min-height:0"></div>
+  </main>
+  <footer class="bot">
+    <div class="who" id="who"></div>
+    <button class="qnav" id="qnav" aria-expanded="false">Question 1 of 27 ▴</button>
+    <div class="nav"><button class="btn" id="back">Back</button><button class="btn" id="next">Next</button></div>
+  </footer>
+  <div class="pop" id="pop" hidden>
+    <h2 id="popTitle"></h2>
+    <div class="legend"><span>▾ Current</span><span>⬚ Unanswered</span><span style="color:var(--flag)">⚑ For Review</span></div>
+    <div class="grid" id="popGrid"></div>
+    <button class="btn ghost go" id="toCheck">Go to Review Page</button>
+  </div>
+</section>
+
+<!-- break -->
+<section id="sBreak" class="brk" hidden>
+  <div>
+    <p class="small">Reading &amp; Writing завершён</p>
+    <h2>Перерыв / Break</h2>
+    <b id="brkClock">10:00</b>
+    <p>Следующая часть: <b style="font-size:inherit;display:inline">Math</b>, 2 модуля по 35 минут.</p>
+    <button class="btn" id="brkSkip">Начать Math сейчас</button>
+  </div>
+</section>
+
+<!-- results -->
+<section id="sRes" class="single" hidden></section>
+
+<div class="modal" id="modal" hidden><div class="box" role="dialog" aria-modal="true" id="modalBox"></div></div>
+
+<script>
+// ---------- config ----------
+const API = ''; // Google Apps Script web app URL (leaderboard + teacher sheet)
+const SALT = 'sat1600mock|';
+const TIME = {rw:32*60, m:35*60, brk:10*60};
+const ROUTE = {rw:18, m:14}; // Module 1 correct needed for the harder Module 2
+// approximate scaled-score curves: [raw, scaled]
+const CURVE = {
+  rw_hard:[[0,200],[18,480],[22,520],[27,540],[31,560],[35,580],[39,610],[41,620],[43,630],[45,650],[47,670],[49,700],[50,720],[52,750],[53,770],[54,800]],
+  rw_easy:[[0,200],[5,250],[10,300],[15,350],[20,400],[25,440],[30,480],[35,530],[40,580],[44,620],[54,620]],
+  m_hard:[[0,200],[14,480],[18,520],[22,570],[25,590],[27,600],[29,620],[31,640],[33,660],[35,680],[37,690],[38,710],[40,740],[42,770],[43,790],[44,800]],
+  m_easy:[[0,200],[5,260],[10,330],[15,400],[20,460],[25,520],[30,570],[35,620],[44,620]]
+};
+function scale(c,raw){for(let i=1;i<c.length;i++){const[a,x]=c[i-1],[b,y]=c[i];if(raw<=b){return Math.round((x+(y-x)*(raw-a)/(b-a))/10)*10}}return c[c.length-1][1]}
+
+// ---------- helpers ----------
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function decrypt(buf,code){
+  const salt=buf.slice(0,16),iv=buf.slice(16,28),ct=buf.slice(28);
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,ct);
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+// SPR grading per digital SAT rules
+function parseNum(s){
+  s=String(s).trim();
+  if(/^-?\d+\/\d+$/.test(s)){const[a,b]=s.split('/').map(Number);return b?a/b:NaN}
+  if(/^-?(\d+\.?\d*|\.\d+)$/.test(s))return Number(s);
+  return NaN;
+}
+function sprOK(entry,keys){
+  entry=String(entry||'').trim(); if(!entry)return false;
+  const ev=parseNum(entry); if(isNaN(ev))return false;
+  const neg=entry.startsWith('-'); if(entry.length>(neg?6:5))return false;
+  for(const k of keys){
+    if(entry===k)return true;
+    const kv=parseNum(k); if(isNaN(kv))continue;
+    if(Math.abs(ev-kv)<1e-9)return true;
+    if(entry.includes('.')&&!entry.includes('/')){
+      const d=entry.split('.')[1].length;
+      if(entry.length===(neg?6:5)&&Math.abs(ev-kv)<Math.pow(10,-d))return true;
+    }
+  }
+  return false;
+}
+function fracHTML(s){s=esc(s);const m=s.match(/^(-?)(\d+)\/(\d+)$/);return m?`${m[1]}<span class="frac"><span>${m[2]}</span><span>${m[3]}</span></span>`:s}
+
+// ---------- state ----------
+let D=null, FID='', CODE='', S=null, tick=null;
+const KEY=()=> 'satmock:'+FID;
+function save(){localStorage.setItem(KEY(),JSON.stringify(S))}
+const MODS=[
+  {sec:'rw',n:1,title:'Section 1, Module 1: Reading and Writing'},
+  {sec:'rw',n:2,title:'Section 1, Module 2: Reading and Writing'},
+  {brk:true},
+  {sec:'m',n:1,title:'Section 2, Module 1: Math'},
+  {sec:'m',n:2,title:'Section 2, Module 2: Math'}
+];
+function modQs(i){const M=MODS[i];if(M.n===1)return D[M.sec].m1;return D[M.sec][S.route[M.sec]||'easy']}
+function isRight(q,a){if(a==null||a==='')return false;return q.t==='spr'?sprOK(a,q.a):a===q.a}
+function countRight(i){const qs=modQs(i),A=S.ans[i]||{};return qs.reduce((n,q,k)=>n+(isRight(q,A[k])?1:0),0)}
+
+// ---------- code screen ----------
+$('fCode').onsubmit=async e=>{
+  e.preventDefault();
+  const code=$('code').value.trim().toUpperCase().replace(/\s+/g,'');
+  if(!code){$('codeErr').textContent='Введи код.';return}
+  $('codeBtn').disabled=true;$('codeErr').textContent='Проверяю…';
+  try{
+    const fid=(await sha(SALT+code)).slice(0,20);
+    const r=await fetch('data/'+fid+'.bin');
+    if(!r.ok)throw 0;
+    D=await decrypt(await r.arrayBuffer(),code);
+    FID=fid;CODE=code;
+    sessionStorage.setItem('satmock:code',code);
+    const old=localStorage.getItem(KEY());
+    S=old?JSON.parse(old):null;
+    $('codeErr').textContent='';
+    if(S&&S.name){resume()}else{$('testTitle').textContent='SAT Mock · '+D.title;show('sName');$('nm').focus()}
+  }catch(err){$('codeErr').textContent='Неверный код. Проверь и попробуй ещё раз.'}
+  $('codeBtn').disabled=false;
+};
+function show(id){for(const s of ['sCode','sName','sTest','sBreak','sRes'])$(s).hidden=s!==id}
+
+$('fName').onsubmit=e=>{
+  e.preventDefault();
+  const nm=$('nm').value.trim().replace(/\s+/g,' ');
+  if(nm.length<3||!/\s/.test(nm)){$('nmErr').textContent='Напиши имя и фамилию.';return}
+  S={name:nm,v:D.v,stage:0,ans:{},mark:{},elim:{},end:{},cur:{},route:{},started:Date.now()};
+  save();startStage();
+};
+
+function resume(){
+  if(S.stage>=MODS.length){showResults();return}
+  startStage();
+}
+
+// ---------- stages ----------
+let inCheck=false;
+function startStage(){
+  clearInterval(tick);
+  const M=MODS[S.stage];
+  if(!M){showResults();return}
+  if(M.brk){
+    if(!S.end[S.stage]){S.end[S.stage]=Date.now()+TIME.brk*1000;save()}
+    show('sBreak');
+    const up=()=>{const left=(S.end[S.stage]-Date.now())/1000;$('brkClock').textContent=fmt(left);if(left<=0)nextStage()};
+    up();tick=setInterval(up,500);return;
+  }
+  if(!S.end[S.stage]){S.end[S.stage]=Date.now()+(M.sec==='rw'?TIME.rw:TIME.m)*1000;S.ans[S.stage]={};S.mark[S.stage]={};S.elim[S.stage]={};S.cur[S.stage]=0;save()}
+  show('sTest');inCheck=false;
+  $('modTitle').textContent=M.title;
+  $('calcBtn').hidden=$('refBtn').hidden=M.sec!=='m';
+  if(M.sec!=='m'){$('calc').classList.remove('on');$('calcBtn').setAttribute('aria-pressed','false')}
+  $('who').textContent=S.name;
+  render();
+  const up=()=>{const left=(S.end[S.stage]-Date.now())/1000;const c=$('clock');c.textContent=fmt(left);c.classList.toggle('low',left<300);if(left<=0)finishModule()};
+  up();tick=setInterval(up,500);
+}
+$('brkSkip').onclick=()=>nextStage();
+function nextStage(){clearInterval(tick);S.stage++;save();startStage()}
+function finishModule(){
+  clearInterval(tick);
+  const M=MODS[S.stage];
+  if(M.n===1){S.route[M.sec]=countRight(S.stage)>=ROUTE[M.sec]?'hard':'easy'}
+  closeModal();$('pop').hidden=true;
+  nextStage();
+}
+
+// ---------- render question ----------
+function fitImgs(root){root.querySelectorAll('img.qimg').forEach(im=>{const f=()=>{im.style.width=Math.round(im.naturalWidth*0.62)+'px'};im.complete?f():im.onload=f})}
+const FLAG='<svg viewBox="0 0 16 20"><path d="M1 1h14v18l-7-5-7 5z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+function render(){
+  const i=S.stage,qs=modQs(i),k=S.cur[i]||0,q=qs[k],A=S.ans[i],mk=S.mark[i],el=S.elim[i];
+  const body=$('body');
+  $('qnav').textContent=inCheck?'Review page':`Question ${k+1} of ${qs.length} ▴`;
+  $('back').disabled=!inCheck&&k===0;
+  $('next').textContent=inCheck?'Submit Module':(k===qs.length-1?'Review':'Next');
+  if(inCheck){renderCheck();return}
+  const bar=`<div class="qbar"><span class="num">${k+1}</span><button class="mark" id="mk" aria-pressed="${!!mk[k]}">${FLAG}Mark for Review</button>${q.t!=='spr'?`<button class="elim" id="el" aria-pressed="${!!el.on}" title="Answer eliminator">ABC</button>`:''}</div>`;
+  let leftHTML='',rightHTML='';
+  if(q.t==='rw'){
+    leftHTML=`<div class="passage">${q.p.map(x=>typeof x==='object'?`<img src="${x.img}" alt="Figure for the passage">`:`<p class="${x.startsWith('• ')?'b':''}">${x}</p>`).join('')}</div>`;
+    rightHTML=`<div class="q">${bar}${(q.ri||[]).map(s=>`<img class="qimg" src="${s}" alt="">`).join('')}<p class="stem">${q.stem}</p>${opts(q.ch,A[k],el[k]||{},!!el.on)}</div>`;
+    body.innerHTML=`<main class="two" style="flex:1;display:flex;min-height:0"><div class="left">${leftHTML}</div><div class="right">${rightHTML}</div></main>`;
+  }else if(q.t==='mc'){
+    body.innerHTML=`<div class="single"><div class="q">${bar}${q.img.map(s=>`<img class="qimg" src="${s}" alt="Question ${k+1}">`).join('')}<div class="letters">${opts(['','','',''],A[k],el[k]||{},!!el.on,true)}</div></div></div>`;
+  }else{
+    body.innerHTML=`<main class="two" style="flex:1;display:flex;min-height:0"><div class="left">${SPRDIR}</div><div class="right"><div class="q">${bar}${q.img.map(s=>`<img class="qimg" src="${s}" alt="Question ${k+1}">`).join('')}<div class="spr"><input id="spr" inputmode="text" autocomplete="off" spellcheck="false" maxlength="6" value="${esc(A[k]||'')}" aria-label="Your answer"><div class="prev">Answer Preview: <b id="pv">${fracHTML(A[k]||'')}</b></div></div></div></div></main>`;
+    const inp=$('spr');
+    inp.oninput=()=>{let v=inp.value.replace(/[^0-9./-]/g,'');const lim=v.startsWith('-')?6:5;v=v.slice(0,lim);inp.value=v;A[k]=v;$('pv').innerHTML=fracHTML(v);save()};
+  }
+  const mkb=$('mk');mkb.onclick=()=>{mk[k]=!mk[k];mkb.setAttribute('aria-pressed',!!mk[k]);save()};
+  const eb=$('el');if(eb)eb.onclick=()=>{el.on=!el.on;save();render()};
+  body.querySelectorAll('.opt').forEach(li=>{
+    const L=li.dataset.l;
+    li.querySelector('.ch').onclick=()=>{A[k]=A[k]===L?null:L;if(el[k])el[k][L]=false;save();render()};
+    const xb=li.querySelector('.xb');if(xb)xb.onclick=()=>{el[k]=el[k]||{};el[k][L]=!el[k][L];if(el[k][L]&&A[k]===L)A[k]=null;save();render()};
+  });
+  body.querySelectorAll('.left,.right,.single').forEach(x=>x.scrollTop=0);
+  fitImgs(body);
+}
+function opts(ch,sel,ex,on,lettersOnly){
+  return `<ul class="opts">${['A','B','C','D'].map((L,j)=>`<li class="opt${sel===L?' sel':''}${ex[L]?' x':''}" data-l="${L}"><button class="ch" aria-pressed="${sel===L}"><span class="l">${L}</span>${lettersOnly?'':`<span class="t">${ch[j]}</span>`}</button>${on?`<button class="xb" aria-label="Cross out ${L}">${ex[L]?'Undo':L}</button>`:''}</li>`).join('')}</ul>`;
+}
+const SPRDIR=`<div class="sprdir"><h2>Student-produced response directions</h2>
+<ul>
+<li>If you find <b>more than one correct answer</b>, enter only one answer.</li>
+<li>You can enter up to <b>5 characters</b> for a <b>positive</b> answer and up to <b>6 characters</b> (including the negative sign) for a <b>negative</b> answer.</li>
+<li>If your answer is a <b>fraction</b> that doesn't fit in the provided space, enter the decimal equivalent.</li>
+<li>If your answer is a <b>decimal</b> that doesn't fit in the provided space, enter it by truncating or rounding at the fourth digit.</li>
+<li>If your answer is a <b>mixed number</b> (such as 3½), enter it as an improper fraction (7/2) or its decimal equivalent (3.5).</li>
+<li>Don't enter <b>symbols</b> such as a percent sign, comma, or dollar sign.</li>
+</ul>
+<h2>Examples</h2>
+<table><thead><tr><th>Answer</th><th>Acceptable ways to enter answer</th><th>Unacceptable: will NOT receive credit</th></tr></thead>
+<tbody>
+<tr><td>3.5</td><td><div>3.5</div><div>3.50</div><div>7/2</div></td><td><div>31/2</div><div>3 1/2</div></td></tr>
+<tr><td><span class="frac"><span>2</span><span>3</span></span></td><td><div>2/3</div><div>.6666</div><div>.6667</div><div>0.666</div><div>0.667</div></td><td><div>0.66</div><div>.66</div><div>0.67</div><div>.67</div></td></tr>
+<tr><td>&minus;<span class="frac"><span>1</span><span>3</span></span></td><td><div>-1/3</div><div>-.3333</div><div>-0.333</div></td><td><div>-.33</div><div>-0.33</div></td></tr>
+</tbody></table></div>`;
+
+// ---------- review (check your work) ----------
+function cellsHTML(i,cls){
+  const qs=modQs(i),A=S.ans[i]||{},mk=S.mark[i]||{},k=S.cur[i]||0;
+  return qs.map((q,j)=>{let c='cell';if(cls){c+=' '+cls(q,j)}else{if(A[j])c+=' ans';if(j===k&&!inCheck)c+=' cur'}if(mk[j])c+=' fl';return `<button class="${c}" data-j="${j}">${j+1}</button>`}).join('');
+}
+function renderCheck(){
+  const i=S.stage,qs=modQs(i),A=S.ans[i];
+  const un=qs.filter((q,j)=>!A[j]).length;
+  $('body').innerHTML=`<div class="single"><div class="check"><h2>Check Your Work</h2><p>On test day, you won't be able to move on to the next module until time expires. For this practice test, you can click <b>Submit Module</b> when you're ready to move on.</p><p class="small">${un?`Unanswered: ${un}`:'All questions answered.'}</p><div class="cardx"><h3 style="margin:0 0 10px">${esc(MODS[i].title)}</h3><div class="legend"><span>⬚ Unanswered</span><span style="color:var(--flag)">⚑ For Review</span></div><div class="grid">${cellsHTML(i)}</div></div></div></div>`;
+  $('body').querySelectorAll('.cell').forEach(b=>b.onclick=()=>{S.cur[i]=+b.dataset.j;inCheck=false;save();render()});
+}
+$('next').onclick=()=>{
+  const i=S.stage,n=modQs(i).length;
+  if(inCheck){confirmBox('Submit this module?','После отправки вернуться к этому модулю будет нельзя.','Submit',finishModule);return}
+  if(S.cur[i]<n-1){S.cur[i]++;save();render()}else{inCheck=true;render()}
+};
+$('back').onclick=()=>{const i=S.stage;if(inCheck){inCheck=false;render();return}if(S.cur[i]>0){S.cur[i]--;save();render()}};
+$('qnav').onclick=()=>{
+  const p=$('pop');if(!p.hidden){p.hidden=true;$('qnav').setAttribute('aria-expanded','false');return}
+  const i=S.stage;$('popTitle').textContent=MODS[i].title;$('popGrid').innerHTML=cellsHTML(i);
+  $('popGrid').querySelectorAll('.cell').forEach(b=>b.onclick=()=>{S.cur[i]=+b.dataset.j;inCheck=false;p.hidden=true;save();render()});
+  p.hidden=false;$('qnav').setAttribute('aria-expanded','true');
+};
+$('toCheck').onclick=()=>{inCheck=true;$('pop').hidden=true;render()};
+$('hideClock').onclick=()=>{const c=$('clock');c.style.visibility=c.style.visibility==='hidden'?'':'hidden';$('hideClock').textContent=c.style.visibility?'Show':'Hide'};
+$('calcBtn').onclick=()=>{
+  const c=$('calc'),on=!c.classList.contains('on');c.classList.toggle('on',on);$('calcBtn').setAttribute('aria-pressed',on);
+  if(on&&!c.innerHTML)c.innerHTML='<iframe src="https://www.desmos.com/calculator?lang=en" title="Desmos graphing calculator"></iframe>';
+};
+$('refBtn').onclick=()=>openModal(`<h2>Reference</h2><img src="ref.png" alt="SAT math reference sheet: area and volume formulas, Pythagorean theorem, special right triangles"><div class="row"><button class="btn" data-close>Close</button></div>`);
+$('dirBtn').onclick=()=>{
+  const M=MODS[S.stage];
+  const t=M.sec==='rw'?`<p>The questions in this section address a number of important reading and writing skills. Each question includes one or more passages, which may include a table or graph. Read each passage and question carefully, and then choose the best answer to the question based on the passage(s).</p><p>All questions in this section are multiple-choice with four answer choices. Each question has a single best answer.</p>`:`<p>The questions in this section address a number of important math skills. Use of a calculator is permitted for all questions. A reference sheet, calculator, and these directions can be accessed throughout the test.</p><p>Unless otherwise indicated: all variables and expressions represent real numbers; figures provided are drawn to scale; all figures lie in a plane; the domain of a given function f is the set of all real numbers x for which f(x) is a real number.</p><p>For <b>multiple-choice questions</b>, solve each problem and choose the correct answer from the choices provided. Each multiple-choice question has a single correct answer.</p><p>For <b>student-produced response questions</b>, solve each problem and enter your answer as described below.</p>${SPRDIR}`;
+  openModal(`<h2>${esc(M.title)}</h2>${t}<div class="row"><button class="btn" data-close>Close</button></div>`);
+};
+function openModal(html){$('modalBox').innerHTML=html;$('modal').hidden=false;$('modalBox').querySelectorAll('[data-close]').forEach(b=>b.onclick=closeModal)}
+function closeModal(){$('modal').hidden=true}
+$('modal').onclick=e=>{if(e.target===$('modal'))closeModal()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();$('pop').hidden=true}});
+function confirmBox(t,msg,ok,fn){openModal(`<h2>${esc(t)}</h2><p>${esc(msg)}</p><div class="row"><button class="btn ghost" data-close>Cancel</button><button class="btn" id="okb">${esc(ok)}</button></div>`);$('okb').onclick=()=>{closeModal();fn()}}
+
+// ---------- scoring & results ----------
+function scores(){
+  const rwRaw=countRight(0)+countRight(1),mRaw=countRight(3)+countRight(4);
+  const rw=scale(CURVE['rw_'+(S.route.rw||'easy')],rwRaw),m=scale(CURVE['m_'+(S.route.m||'easy')],mRaw);
+  return {rwRaw,mRaw,rw,m,total:rw+m,c:[countRight(0),countRight(1),countRight(3),countRight(4)]};
+}
+async function submitResults(){
+  if(S.sent||!API)return;
+  const sc=scores();
+  const det=[0,1,3,4].map(i=>modQs(i).map((q,j)=>(S.ans[i]||{})[j]||'-').join(',')).join(' | ');
+  const payload={action:'submit',name:S.name,version:D.v,rw:sc.rw,math:sc.m,total:sc.total,rwRaw:sc.rwRaw,mRaw:sc.mRaw,route:`RW ${S.route.rw}, Math ${S.route.m}`,mods:sc.c.join('/'),answers:det,minutes:Math.round((Date.now()-S.started)/60000),id:FID+':'+S.started};
+  try{await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});S.sent=true;save()}catch(e){}
+}
+async function loadBoard(){
+  const el=$('board');if(!API){el.innerHTML='<p class="small">Рейтинг появится, когда будет подключена таблица.</p>';return}
+  try{
+    const r=await fetch(API+'?action=top&version='+encodeURIComponent(D.v));const rows=await r.json();
+    if(!rows.length){el.innerHTML='<p class="small">Пока никого нет.</p>';return}
+    el.innerHTML=`<table class="board"><thead><tr><th>#</th><th>Name</th><th class="n">R&amp;W</th><th class="n">Math</th><th class="n">Total</th></tr></thead><tbody>${rows.map((x,j)=>`<tr class="${x.name===S.name?'me':''}"><td>${j+1}</td><td>${esc(x.name)}</td><td class="n">${x.rw}</td><td class="n">${x.math}</td><td class="n"><b>${x.total}</b></td></tr>`).join('')}</tbody></table>`;
+  }catch(e){el.innerHTML='<p class="small">Не получилось загрузить рейтинг. Обнови страницу.</p>'}
+}
+function showResults(){
+  clearInterval(tick);show('sRes');
+  if(!S.sent)submitResults().then(loadBoard);
+  const sc=scores();
+  const rev=[0,1,3,4].map(i=>{const qs=modQs(i);const lvl=MODS[i].n===2?` (${S.route[MODS[i].sec]==='hard'?'harder':'easier'} module)`:'';return `<div class="secrev"><h3>${esc(MODS[i].title)}${lvl}: ${countRight(i)} / ${qs.length}</h3><div class="grid">${cellsHTML(i,(q,j)=>{const a=(S.ans[i]||{})[j];return !a?'skip':isRight(q,a)?'right':'wrong'}).replace(/data-j/g,`data-i="${i}" data-j`)}</div></div>`}).join('');
+  $('sRes').innerHTML=`<div class="res"><p class="small">${esc(D.title)} · ${esc(S.name)}</p><h1 style="margin:0">Your estimated score</h1>
+  <div class="big"><div class="tot">Total<b>${sc.total}</b>out of 1600</div><div>Reading &amp; Writing<b>${sc.rw}</b>${sc.rwRaw}/54 correct</div><div>Math<b>${sc.m}</b>${sc.mRaw}/44 correct</div></div>
+  <p class="small">Балл примерный (±30–40). College Board не публикует точную таблицу перевода; мы используем средние данные SAT-калькуляторов с учётом того, какой второй модуль тебе выпал.</p>
+  <h2>Рейтинг группы</h2><div id="board"><p class="small">Загружаю…</p></div>
+  <h2 style="margin-top:28px">Разбор ответов</h2><p class="small">Зелёный: верно, красный: неверно, с красной рамкой: без ответа. Нажми на номер, чтобы посмотреть вопрос.</p>${rev}
+  <p style="margin-top:30px"><button class="btn ghost" id="other">Ввести другой код</button></p></div>`;
+  $('sRes').querySelectorAll('.cell').forEach(b=>b.onclick=()=>reviewQ(+b.dataset.i,+b.dataset.j));
+  $('other').onclick=()=>{location.reload()};
+  if(S.sent)loadBoard();
+}
+function reviewQ(i,j){
+  const q=modQs(i)[j],a=(S.ans[i]||{})[j];
+  let h=`<h2>${esc(MODS[i].title)} · Question ${j+1}</h2>`;
+  if(q.t==='rw'){h+=`<div class="passage">${q.p.map(x=>typeof x==='object'?`<img src="${x.img}" alt="">`:`<p class="${x.startsWith('• ')?'b':''}">${x}</p>`).join('')}</div><p class="stem"><b>${q.stem}</b></p><ul class="opts">${['A','B','C','D'].map((L,k)=>`<li class="opt${L===q.a?' ok':L===a?' bad':''}"><button class="ch" tabindex="-1"><span class="l">${L}</span><span class="t">${q.ch[k]}</span></button></li>`).join('')}</ul>`}
+  else{h+=q.img.map(s=>`<img class="qimg" src="${s}" alt="">`).join('');
+    const corr=q.t==='spr'?q.a.join(' or '):q.a;
+    h+=`<div class="ansline">Your answer: <b>${a?esc(a):'—'}</b> ${isRight(q,a)?'✅':'❌'}<br>Correct answer: <b>${esc(corr)}</b></div>`}
+  h+=`<div class="row"><button class="btn" data-close>Close</button></div>`;
+  openModal(h);fitImgs($('modalBox'));
+}
+
+// auto-resume within the same tab session
+(async()=>{const c=sessionStorage.getItem('satmock:code');if(c){$('code').value=c;$('fCode').requestSubmit()}})();
+</script>
+</body>
+</html>
