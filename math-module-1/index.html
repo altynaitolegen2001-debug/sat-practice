@@ -260,7 +260,7 @@ let calcOn=false;
 $('calcBtn').onclick=()=>{calcOn=!calcOn;$('calcBtn').setAttribute('aria-pressed',calcOn);const c=$('calc');c.classList.toggle('on',calcOn);
   if(calcOn&&!c.dataset.ready){c.dataset.ready=1;
     const sandboxed=!!window.claude;
-    c.innerHTML=sandboxed?`<div class="fb"><p><b>Desmos calculator</b></p><p>In this preview the calculator can't be built in. When the test is placed on a school website or in a Thinkific lesson, the Desmos graphing calculator opens right here, as in the real test.</p><p><a href="https://www.desmos.com/calculator" target="_blank" rel="noopener">Open Desmos in a new tab</a></p></div>`:`<iframe src="https://www.desmos.com/calculator" title="Desmos graphing calculator" allow="clipboard-write"></iframe>`}};
+    c.innerHTML=sandboxed?`<div class="fb"><p><b>Desmos calculator</b></p><p>In this preview the calculator can't be built in. When the test is placed on a school website or in a Thinkific lesson, the Desmos graphing calculator opens right here, as in the real test.</p><p><a href="https://www.desmos.com/calculator" target="_blank" rel="noopener">Open Desmos in a new tab</a></p></div>`:`<iframe src="https://www.desmos.com/calculator?lang=en" title="Desmos graphing calculator" allow="clipboard-write"></iframe>`}};
 
 // timer
 function tick(){const t=$('time'),m=Math.floor(S.left/60),s=S.left%60;t.textContent=S.done?'Done':S.hideT?'':`${m}:${String(s).padStart(2,'0')}`;t.classList.toggle('low',!S.done&&S.left<=300);$('hideT').textContent=S.hideT?'Show':'Hide';$('hideT').hidden=S.done}
