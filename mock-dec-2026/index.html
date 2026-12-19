@@ -176,6 +176,7 @@ main{flex:1;display:flex;min-height:0}
     <div class="clock"><b id="clock">32:00</b><button id="hideClock">Hide</button></div>
     <div class="tools">
       <button class="tool" id="calcBtn" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h4"/></svg>Calculator</button>
+      <button class="tool" id="reloadBtn" title="Если что-то зависло или не грузится: ответы и таймер сохранятся"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg>Обновить</button>
       <button class="tool" id="refBtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20 12 4l8 16z"/><path d="M8 14h8"/></svg>Reference</button>
     </div>
   </header>
@@ -217,6 +218,8 @@ main{flex:1;display:flex;min-height:0}
 const API = 'https://script.google.com/macros/s/AKfycbwcnt4JeL_yQfBGIBez1HHEwaa0RSU8CifF6TEn9ecHBCGO2z_VCispP2GwczvpZ3vc/exec'; // Google Apps Script web app URL (leaderboard + teacher sheet)
 const SALT = 'sat1600mock|';
 const TIME = {rw:32*60, m:35*60, brk:10*60};
+const EXTRA_MIN = 7; // extra minutes a teacher can allow once per module
+const TEACHER_HASH = 'fc97c27e699cfb659e3e4cf9d5f5cba2ea5eb0a40c4dd0a74d05f4ec4063de07'; // sha256(SALT+'teacher|'+teacher code)
 const ROUTE = {rw:18, m:14}; // Module 1 correct needed for the harder Module 2
 // approximate scaled-score curves: [raw, scaled]
 const CURVE = {
@@ -275,8 +278,9 @@ const MODS=[
   {sec:'m',n:2,title:'Section 2, Module 2: Math'}
 ];
 function modQs(i){const M=MODS[i];if(M.n===1)return D[M.sec].m1;return D[M.sec][S.route[M.sec]||'easy']}
+function ansOf(i,onTime){return (onTime&&S.onTime&&S.onTime[i])||S.ans[i]||{}}
 function isRight(q,a){if(a==null||a==='')return false;return q.t==='spr'?sprOK(a,q.a):a===q.a}
-function countRight(i){const qs=modQs(i),A=S.ans[i]||{};return qs.reduce((n,q,k)=>n+(isRight(q,A[k])?1:0),0)}
+function countRight(i,onTime){const qs=modQs(i),A=ansOf(i,onTime);return qs.reduce((n,q,k)=>n+(isRight(q,A[k])?1:0),0)}
 
 // ---------- code screen ----------
 $('fCode').onsubmit=async e=>{
@@ -323,7 +327,7 @@ function startStage(){
     if(!S.end[S.stage]){S.end[S.stage]=Date.now()+TIME.brk*1000;save()}
     show('sBreak');
     const up=()=>{const left=(S.end[S.stage]-Date.now())/1000;$('brkClock').textContent=fmt(left);if(left<=0)nextStage()};
-    up();tick=setInterval(up,500);return;
+    tick=setInterval(up,500);up();return;
   }
   if(!S.end[S.stage]){S.end[S.stage]=Date.now()+(M.sec==='rw'?TIME.rw:TIME.m)*1000;S.ans[S.stage]={};S.mark[S.stage]={};S.elim[S.stage]={};S.cur[S.stage]=0;save()}
   show('sTest');inCheck=false;
@@ -332,11 +336,34 @@ function startStage(){
   if(M.sec!=='m'){$('calc').classList.remove('on');$('calcBtn').setAttribute('aria-pressed','false')}
   $('who').textContent=S.name;
   render();
-  const up=()=>{const left=(S.end[S.stage]-Date.now())/1000;const c=$('clock');c.textContent=fmt(left);c.classList.toggle('low',left<300);if(left<=0)finishModule()};
-  up();tick=setInterval(up,500);
+  const up=()=>{const left=(S.end[S.stage]-Date.now())/1000;const c=$('clock');c.textContent=fmt(left);c.classList.toggle('low',left<300);if(left<=0)timeUp()};
+  tick=setInterval(up,500);up();
 }
 $('brkSkip').onclick=()=>nextStage();
+$('reloadBtn').onclick=()=>confirmBox('Обновить страницу?','Используй, если что-то зависло или не загрузилось. Ответы и таймер сохранятся, тест продолжится с того же места. Таймер во время обновления не останавливается.','Обновить',()=>{if(S)save();location.reload()});
 function nextStage(){clearInterval(tick);S.stage++;save();startStage()}
+let modalLock=false;
+const WHY=['Проблемы с интернетом или компьютером','Не успел(а) дочитать или решить','Отвлекли или прервали (шум, кто-то зашёл)','Плохо себя чувствовал(а)'];
+function timeUp(){
+  clearInterval(tick);
+  const i=S.stage;S.ext=S.ext||{};S.onTime=S.onTime||{};
+  if(!S.onTime[i])S.onTime[i]=JSON.parse(JSON.stringify(S.ans[i]||{}));
+  save();
+  if(S.ext[i]){finishModule();return}
+  $('pop').hidden=true;modalLock=true;
+  openModal(`<h2>Time is up</h2><p>Время модуля закончилось. Ответы сохранены.</p><p class="small">Дополнительные ${EXTRA_MIN} минут можно получить только с разрешения учителя: учитель говорит код. Учитель увидит, что ты брал(а) доп. время, и твой балл без него.</p><div id="extBox" hidden><p style="margin:8px 0 4px"><b>Почему нужно доп. время?</b> (отметь)</p>${WHY.map((w,j)=>`<label style="display:block;margin:4px 0"><input type="checkbox" class="why" value="${j}"> ${w}</label>`).join('')}<input id="whyOther" placeholder="Другое: напиши коротко" autocomplete="off" style="display:block;width:100%;margin:6px 0;padding:8px;font-size:15px"><p style="background:#fff4d6;border-radius:8px;padding:8px 10px;margin:10px 0">Напиши учителю в Google Meet (в чат или голосом), что просишь +${EXTRA_MIN} минут, и объясни причину. Учитель скажет код.</p><label for="tcode">Код учителя</label><input id="tcode" autocomplete="off" spellcheck="false" style="display:block;width:100%;margin:6px 0;padding:8px;font-size:16px"><p class="small" id="tErr" style="color:#b00020"></p></div><div class="row"><button class="btn ghost" id="extBtn">+${EXTRA_MIN} минут (с разрешения учителя)</button><button class="btn" id="subBtn">Submit Module</button></div>`);
+  $('subBtn').onclick=()=>{modalLock=false;closeModal();finishModule()};
+  $('extBtn').onclick=async()=>{
+    const box=$('extBox');
+    if(box.hidden){box.hidden=false;$('extBtn').textContent='Подтвердить код';$('tcode').focus();return}
+    const why=[...document.querySelectorAll('.why:checked')].map(x=>WHY[+x.value]);const oth=$('whyOther').value.trim();if(oth)why.push(oth);
+    if(!why.length){$('tErr').textContent='Отметь причину.';return}
+    const v=$('tcode').value.trim().toUpperCase().replace(/\s+/g,'');
+    if(await sha(SALT+'teacher|'+v)!==TEACHER_HASH){$('tErr').textContent='Неверный код учителя.';return}
+    S.ext[i]=why.join('; ').slice(0,200);S.end[i]=Date.now()+EXTRA_MIN*60*1000;save();
+    modalLock=false;closeModal();startStage();
+  };
+}
 function finishModule(){
   clearInterval(tick);
   const M=MODS[S.stage];
@@ -434,22 +461,31 @@ $('dirBtn').onclick=()=>{
   openModal(`<h2>${esc(M.title)}</h2>${t}<div class="row"><button class="btn" data-close>Close</button></div>`);
 };
 function openModal(html){$('modalBox').innerHTML=html;$('modal').hidden=false;$('modalBox').querySelectorAll('[data-close]').forEach(b=>b.onclick=closeModal)}
-function closeModal(){$('modal').hidden=true}
+function closeModal(){if(modalLock)return;$('modal').hidden=true}
 $('modal').onclick=e=>{if(e.target===$('modal'))closeModal()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();$('pop').hidden=true}});
 function confirmBox(t,msg,ok,fn){openModal(`<h2>${esc(t)}</h2><p>${esc(msg)}</p><div class="row"><button class="btn ghost" data-close>Cancel</button><button class="btn" id="okb">${esc(ok)}</button></div>`);$('okb').onclick=()=>{closeModal();fn()}}
 
 // ---------- scoring & results ----------
-function scores(){
-  const rwRaw=countRight(0)+countRight(1),mRaw=countRight(3)+countRight(4);
+function scores(onTime){
+  const cr=i=>countRight(i,onTime);
+  const rwRaw=cr(0)+cr(1),mRaw=cr(3)+cr(4);
   const rw=scale(CURVE['rw_'+(S.route.rw||'easy')],rwRaw),m=scale(CURVE['m_'+(S.route.m||'easy')],mRaw);
-  return {rwRaw,mRaw,rw,m,total:rw+m,c:[countRight(0),countRight(1),countRight(3),countRight(4)]};
+  return {rwRaw,mRaw,rw,m,total:rw+m,c:[cr(0),cr(1),cr(3),cr(4)]};
+}
+const MODNAME={0:'R&W M1',1:'R&W M2',3:'Math M1',4:'Math M2'};
+function extList(why){return [0,1,3,4].filter(i=>S.ext&&S.ext[i]).map(i=>MODNAME[i]+(why&&typeof S.ext[i]==='string'?` (${S.ext[i]})`:''))}
+function routeNote(){
+  let t=`RW ${S.route.rw}, Math ${S.route.m}`;
+  const ex=extList();
+  if(ex.length){const o=scores(true);t+=` | +${EXTRA_MIN} мин: ${extList(true).join(', ')} | Без доп. времени: ${o.total} (R&W ${o.rw}, Math ${o.m}; ${o.c.join('/')})`}
+  return t;
 }
 async function submitResults(){
   if(S.sent||!API)return;
   const sc=scores();
   const det=[0,1,3,4].map(i=>modQs(i).map((q,j)=>(S.ans[i]||{})[j]||'-').join(',')).join(' | ');
-  const payload={action:'submit',name:S.name,version:D.v,rw:sc.rw,math:sc.m,total:sc.total,rwRaw:sc.rwRaw,mRaw:sc.mRaw,route:`RW ${S.route.rw}, Math ${S.route.m}`,mods:sc.c.join('/'),answers:det,minutes:Math.round((Date.now()-S.started)/60000),id:FID+':'+S.started};
+  const payload={action:'submit',name:S.name,version:D.v,rw:sc.rw,math:sc.m,total:sc.total,rwRaw:sc.rwRaw,mRaw:sc.mRaw,route:routeNote(),mods:sc.c.join('/'),answers:det,minutes:Math.round((Date.now()-S.started)/60000),id:FID+':'+S.started};
   try{await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});S.sent=true;save()}catch(e){}
 }
 async function loadBoard(){
@@ -466,7 +502,7 @@ function showResults(){
   const sc=scores();
   const rev=[0,1,3,4].map(i=>{const qs=modQs(i);const lvl=MODS[i].n===2?` (${S.route[MODS[i].sec]==='hard'?'harder':'easier'} module)`:'';return `<div class="secrev"><h3>${esc(MODS[i].title)}${lvl}: ${countRight(i)} / ${qs.length}</h3><div class="grid">${cellsHTML(i,(q,j)=>{const a=(S.ans[i]||{})[j];return !a?'skip':isRight(q,a)?'right':'wrong'}).replace(/data-j/g,`data-i="${i}" data-j`)}</div></div>`}).join('');
   $('sRes').innerHTML=`<div class="res"><p class="small">${esc(D.title)} · ${esc(S.name)}</p><h1 style="margin:0">Your estimated score</h1>
-  <div class="big"><div class="tot">Total<b>${sc.total}</b>out of 1600</div><div>Reading &amp; Writing<b>${sc.rw}</b>${sc.rwRaw}/54 correct</div><div>Math<b>${sc.m}</b>${sc.mRaw}/44 correct</div></div>
+  <div class="big"><div class="tot">Total<b>${sc.total}</b>out of 1600</div><div>Reading &amp; Writing<b>${sc.rw}</b>${sc.rwRaw}/54 correct</div><div>Math<b>${sc.m}</b>${sc.mRaw}/44 correct</div></div>${extList().length?`<p class="small">С разрешения учителя было добавлено ${EXTRA_MIN} минут: ${extList().join(', ')}.</p>`:''}
   <p class="small">Балл примерный (±30–40). College Board не публикует точную таблицу перевода; мы используем средние данные SAT-калькуляторов с учётом того, какой второй модуль тебе выпал.</p>
   <h2>Рейтинг группы</h2><div id="board"><p class="small">Загружаю…</p></div>
   <h2 style="margin-top:28px">Разбор ответов</h2><p class="small">Зелёный: верно, красный: неверно, с красной рамкой: без ответа. Нажми на номер, чтобы посмотреть вопрос.</p>${rev}
