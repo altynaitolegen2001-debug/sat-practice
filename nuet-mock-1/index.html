@@ -134,9 +134,10 @@ table.dt tbody tr:nth-child(even) td{background:#fafbfc}
     <input id="nm" maxlength="40" placeholder="Aruzhan Serikova">
     <div class="err" id="nmErr" aria-live="polite"></div>
     <ol class="steps">
-      <li>Mathematics: 30 вопросов, 60 минут.</li>
-      <li>Перерыв 10 минут (можно пропустить).</li>
-      <li>Critical Thinking &amp; Problem Solving: 30 вопросов, 60 минут.</li>
+      <li>Mathematics: 30 вопросов.</li>
+      <li>Между разделами можно отдохнуть.</li>
+      <li>Critical Thinking &amp; Problem Solving: 30 вопросов.</li>
+      <li>Таймера нет. На настоящем NUET на каждый раздел даётся 60 минут.</li>
       <li>Калькулятор нельзя, как на настоящем NUET. Приготовь бумагу и ручку.</li>
       <li>Внутри раздела можно возвращаться к вопросам. В прошлый раздел вернуться нельзя.</li>
       <li>В конце увидишь свой результат, разбор и рейтинг группы.</li>
@@ -148,7 +149,7 @@ table.dt tbody tr:nth-child(even) td{background:#fafbfc}
 <section id="sTest" hidden style="flex:1;display:flex;flex-direction:column;min-height:0">
   <header class="top">
     <div><h1 id="modTitle">Section 1: Mathematics</h1></div>
-    <div class="clock"><b id="clock">60:00</b><button id="hideClock">Hide</button></div>
+    <div></div>
     <div class="sp"></div>
   </header>
   <div id="body" style="flex:1;display:flex;min-height:0"></div>
@@ -169,9 +170,9 @@ table.dt tbody tr:nth-child(even) td{background:#fafbfc}
   <div>
     <p class="small">Mathematics завершён</p>
     <h2>Перерыв / Break</h2>
-    <b id="brkClock">10:00</b>
-    <p>Следующий раздел: <b style="font-size:inherit;display:inline">Critical Thinking &amp; Problem Solving</b>, 60 минут.</p>
-    <button class="btn" id="brkSkip">Начать сейчас</button>
+    <p>Следующий раздел: <b style="font-size:inherit;display:inline">Critical Thinking &amp; Problem Solving</b>.</p>
+    <p class="small">Отдохни, сколько нужно, и нажми кнопку, когда будешь готов.</p>
+    <button class="btn" id="brkSkip">Начать раздел</button>
   </div>
 </section>
 
@@ -246,19 +247,14 @@ function startStage(){
   const M=STAGES[S.stage];
   if(!M){showResults();return}
   if(M.brk){
-    if(!S.end[S.stage]){S.end[S.stage]=Date.now()+BREAK*1000;save()}
-    show('sBreak');
-    const up=()=>{const left=(S.end[S.stage]-Date.now())/1000;$('brkClock').textContent=fmt(left);if(left<=0)nextStage()};
-    up();tick=setInterval(up,500);return;
+    show('sBreak');return;
   }
   const i=M.sec;
-  if(!S.end[S.stage]){S.end[S.stage]=Date.now()+SEC(i).min*60*1000;S.ans[i]={};S.mark[i]={};S.elim[i]={};S.cur[i]=0;save()}
+  if(!S.end[S.stage]){S.end[S.stage]=Date.now();S.ans[i]={};S.mark[i]={};S.elim[i]={};S.cur[i]=0;save()}
   show('sTest');inCheck=false;
   $('modTitle').textContent=secTitle(i);
   $('who').textContent=S.name;
   render();
-  const up=()=>{const left=(S.end[S.stage]-Date.now())/1000;const c=$('clock');c.textContent=fmt(left);c.classList.toggle('low',left<300);if(left<=0)finishSection()};
-  up();tick=setInterval(up,500);
 }
 $('brkSkip').onclick=()=>nextStage();
 function nextStage(){clearInterval(tick);S.stage++;save();startStage()}
@@ -311,7 +307,6 @@ $('qnav').onclick=()=>{
   p.hidden=false;$('qnav').setAttribute('aria-expanded','true');
 };
 $('toCheck').onclick=()=>{inCheck=true;$('pop').hidden=true;render()};
-$('hideClock').onclick=()=>{const c=$('clock');c.style.visibility=c.style.visibility==='hidden'?'':'hidden';$('hideClock').textContent=c.style.visibility?'Show':'Hide'};
 function openModal(html){$('modalBox').innerHTML=html;$('modal').hidden=false;$('modalBox').querySelectorAll('[data-close]').forEach(b=>b.onclick=closeModal)}
 function closeModal(){$('modal').hidden=true}
 $('modal').onclick=e=>{if(e.target===$('modal'))closeModal()};
