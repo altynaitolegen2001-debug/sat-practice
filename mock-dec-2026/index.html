@@ -176,6 +176,7 @@ main{flex:1;display:flex;min-height:0}
     <div class="clock"><b id="clock">32:00</b><button id="hideClock">Hide</button></div>
     <div class="tools">
       <button class="tool" id="calcBtn" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h4"/></svg>Calculator</button>
+      <button class="tool" id="reloadBtn" title="Если что-то зависло или не грузится: ответы и таймер сохранятся"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg>Обновить</button>
       <button class="tool" id="refBtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20 12 4l8 16z"/><path d="M8 14h8"/></svg>Reference</button>
     </div>
   </header>
@@ -339,6 +340,7 @@ function startStage(){
   tick=setInterval(up,500);up();
 }
 $('brkSkip').onclick=()=>nextStage();
+$('reloadBtn').onclick=()=>confirmBox('Обновить страницу?','Используй, если что-то зависло или не загрузилось. Ответы и таймер сохранятся, тест продолжится с того же места. Таймер во время обновления не останавливается.','Обновить',()=>{if(S)save();location.reload()});
 function nextStage(){clearInterval(tick);S.stage++;save();startStage()}
 let modalLock=false;
 const WHY=['Проблемы с интернетом или компьютером','Не успел(а) дочитать или решить','Отвлекли или прервали (шум, кто-то зашёл)','Плохо себя чувствовал(а)'];
