@@ -110,6 +110,29 @@ table.dt tbody tr:nth-child(even) td{background:#fafbfc}
 .brk b{font-size:56px;font-variant-numeric:tabular-nums;display:block}
 .ansline{margin-top:14px;padding:10px 14px;border-radius:8px;background:var(--soft)}
 @media (max-width:640px){.top{grid-template-columns:1fr auto}.top .sp{display:none}.bot{grid-template-columns:auto 1fr}.bot .who{display:none}.single{padding:16px 12px 40px}.stem{font-size:16px}table.dt th,table.dt td{padding:5px 7px;font-size:14px}}
+/* minimal style (Dec 2026) */
+:root{--bg:#fff;--ink:#1f2937;--mute:#6b7280;--line:#e5e7eb;--soft:#f3f4f6;--blue:#4f46e5;--flag:#dc2626}
+body{font-family:"Segoe UI","Noto Sans",system-ui,sans-serif}
+.center{background:linear-gradient(180deg,#eef2ff,#fff)}
+.card{border-color:var(--line);box-shadow:0 8px 30px #1f29370f}
+.btn{border-radius:10px}
+.top{background:#fff;border-bottom:1px solid var(--line)}
+.bot{background:#fff;border-top:1px solid var(--line)}
+.qbar{background:none;border-bottom:0;gap:10px}
+.num{background:none;color:var(--mute);font-size:14px;letter-spacing:.03em;padding:0;min-width:0;text-align:left}
+.mark{border:1px solid #c7d2fe;border-radius:8px;background:#fff;padding:4px 12px;min-height:36px;color:var(--blue);font-size:14px}
+.elim{border:1px solid #c7d2fe;color:var(--blue);background:#fff;border-radius:8px}
+.elim[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.opt>button.ch{border:1.5px solid var(--line);background:#fff;border-radius:12px}
+.opt>button.ch:hover{border-color:#a5b4fc}
+.opt .l{border:0;background:var(--soft);color:#374151}
+.opt.sel>button.ch{border-color:var(--blue);background:#eef2ff;box-shadow:none}
+.opt.sel .l{background:var(--blue);color:#fff}
+.opt .xb{color:var(--mute)}
+.qnav{background:#fff;color:#374151;border:1px solid var(--line);border-radius:999px}
+table.dt th{background:#eef2ff}
+.cell{border-color:#c7d2fe;color:var(--blue)}
+.big .tot{background:#eef2ff;border-color:#c7d2fe}
 </style>
 </head>
 <body>
@@ -117,32 +140,32 @@ table.dt tbody tr:nth-child(even) td{background:#fafbfc}
 <section id="sCode" class="center">
   <form class="card" id="fCode" autocomplete="off">
     <h1>NUET Mock Test</h1>
-    <p>Пробный NUET онлайн: Mathematics и Critical Thinking &amp; Problem Solving.</p>
-    <label for="code">Код доступа / Қатысу коды</label>
-    <input id="code" placeholder="например NUET-0000" autocapitalize="characters" spellcheck="false">
+    <p>Online NUET practice test: Mathematics and Critical Thinking &amp; Problem Solving.</p>
+    <label for="code">Access code</label>
+    <input id="code" placeholder="e.g. NUET-0000" autocapitalize="characters" spellcheck="false">
     <div class="err" id="codeErr" aria-live="polite"></div>
-    <button class="btn" id="codeBtn">Продолжить</button>
-    <p class="small" style="margin-top:14px">Код скажет преподаватель.</p>
+    <button class="btn" id="codeBtn">Continue</button>
+    <p class="small" style="margin-top:14px">Your teacher will give you the code.</p>
   </form>
 </section>
 
 <section id="sName" class="center" hidden>
   <form class="card" id="fName" autocomplete="off">
     <h1 id="testTitle">NUET Mock</h1>
-    <p>Напиши имя и фамилию, как в списке группы. Они появятся в рейтинге.</p>
-    <label for="nm">Имя и фамилия / Аты-жөні</label>
+    <p>Enter your first and last name as they appear on your group list. They will be shown on the leaderboard.</p>
+    <label for="nm">First and last name</label>
     <input id="nm" maxlength="40" placeholder="Aruzhan Serikova">
     <div class="err" id="nmErr" aria-live="polite"></div>
     <ol class="steps">
-      <li>Mathematics: 30 вопросов.</li>
-      <li>Между разделами можно отдохнуть.</li>
-      <li>Critical Thinking &amp; Problem Solving: 30 вопросов.</li>
-      <li>Таймера нет. На настоящем NUET на каждый раздел даётся 60 минут.</li>
-      <li>Калькулятор нельзя, как на настоящем NUET. Приготовь бумагу и ручку.</li>
-      <li>Внутри раздела можно возвращаться к вопросам. В прошлый раздел вернуться нельзя.</li>
-      <li>В конце увидишь свой результат, разбор и рейтинг группы.</li>
+      <li>Mathematics: 30 questions.</li>
+      <li>You can take a break between the sections.</li>
+      <li>Critical Thinking &amp; Problem Solving: 30 questions.</li>
+      <li>There is no timer. In the real NUET each section lasts 60 minutes.</li>
+      <li>No calculator, as in the real NUET. Have paper and a pen ready.</li>
+      <li>You can go back to questions within a section, but not to a previous section.</li>
+      <li>At the end you will see your score, the solutions and the group leaderboard.</li>
     </ol>
-    <button class="btn">Начать тест</button>
+    <button class="btn">Start the test</button>
   </form>
 </section>
 
@@ -168,11 +191,11 @@ table.dt tbody tr:nth-child(even) td{background:#fafbfc}
 
 <section id="sBreak" class="brk" hidden>
   <div>
-    <p class="small">Mathematics завершён</p>
-    <h2>Перерыв / Break</h2>
-    <p>Следующий раздел: <b style="font-size:inherit;display:inline">Critical Thinking &amp; Problem Solving</b>.</p>
-    <p class="small">Отдохни, сколько нужно, и нажми кнопку, когда будешь готов.</p>
-    <button class="btn" id="brkSkip">Начать раздел</button>
+    <p class="small">Mathematics completed</p>
+    <h2>Break</h2>
+    <p>Next section: <b style="font-size:inherit;display:inline">Critical Thinking &amp; Problem Solving</b>.</p>
+    <p class="small">Rest as long as you need and press the button when you are ready.</p>
+    <button class="btn" id="brkSkip">Start the section</button>
   </div>
 </section>
 
@@ -203,7 +226,7 @@ function math(el){if(window.renderMathInElement)renderMathInElement(el,{delimite
 function wrapTables(el){el.querySelectorAll('table.dt').forEach(t=>{if(!t.parentElement.classList.contains('tw')){const w=document.createElement('div');w.className='tw';t.replaceWith(w);w.appendChild(t)}})}
 
 // ---------- state ----------
-let D=null,FID='',S=null,tick=null,inCheck=false;
+let D=null,FID='',S=null,tick=null,inCheck=false,lastQ=null;
 const KEY=()=>'nuetmock:'+FID;
 function save(){localStorage.setItem(KEY(),JSON.stringify(S))}
 // stages: 0 = section 1, 1 = break, 2 = section 2, 3 = results
@@ -215,8 +238,8 @@ function countRight(i){const A=S.ans[i]||{};return SEC(i).qs.reduce((n,q,k)=>n+(
 $('fCode').onsubmit=async e=>{
   e.preventDefault();
   const code=$('code').value.trim().toUpperCase().replace(/\s+/g,'');
-  if(!code){$('codeErr').textContent='Введи код.';return}
-  $('codeBtn').disabled=true;$('codeErr').textContent='Проверяю…';
+  if(!code){$('codeErr').textContent='Enter the code.';return}
+  $('codeBtn').disabled=true;$('codeErr').textContent='Checking…';
   try{
     const fid=(await sha(SALT+code)).slice(0,20);
     const r=await fetch('data/'+fid+'.bin');
@@ -228,7 +251,7 @@ $('fCode').onsubmit=async e=>{
     S=old?JSON.parse(old):null;
     $('codeErr').textContent='';
     if(S&&S.name){resume()}else{$('testTitle').textContent=D.title;show('sName');$('nm').focus()}
-  }catch(err){$('codeErr').textContent='Неверный код. Проверь и попробуй ещё раз.'}
+  }catch(err){$('codeErr').textContent='Wrong code. Check it and try again.'}
   $('codeBtn').disabled=false;
 };
 function show(id){for(const s of ['sCode','sName','sTest','sBreak','sRes'])$(s).hidden=s!==id}
@@ -236,7 +259,7 @@ function show(id){for(const s of ['sCode','sName','sTest','sBreak','sRes'])$(s).
 $('fName').onsubmit=e=>{
   e.preventDefault();
   const nm=$('nm').value.trim().replace(/\s+/g,' ');
-  if(nm.length<3||!/\s/.test(nm)){$('nmErr').textContent='Напиши имя и фамилию.';return}
+  if(nm.length<3||!/\s/.test(nm)){$('nmErr').textContent='Enter your first and last name.';return}
   S={name:nm,v:D.v,stage:0,ans:{},mark:{},elim:{},end:{},cur:{},started:Date.now()};
   save();startStage();
 };
@@ -265,10 +288,11 @@ const FLAG='<svg viewBox="0 0 16 20"><path d="M1 1h14v18l-7-5-7 5z" fill="none" 
 function render(){
   const i=curSec(),qs=SEC(i).qs,k=S.cur[i]||0,q=qs[k],A=S.ans[i],mk=S.mark[i],el=S.elim[i];
   const body=$('body');
+  const prevSc=body.querySelector('.single'),pos=(prevSc&&lastQ===i+':'+k&&!inCheck)?prevSc.scrollTop:0;
   $('qnav').textContent=inCheck?'Review page':`Question ${k+1} of ${qs.length} ▴`;
   $('back').disabled=!inCheck&&k===0;
   $('next').textContent=inCheck?'Submit Section':(k===qs.length-1?'Review':'Next');
-  if(inCheck){renderCheck();return}
+  if(inCheck){lastQ=null;renderCheck();return}
   const bar=`<div class="qbar"><span class="num">${k+1}</span><button class="mark" id="mk" aria-pressed="${!!mk[k]}">${FLAG}Mark for Review</button><button class="elim" id="el" aria-pressed="${!!el.on}" title="Answer eliminator">ABC</button></div>`;
   body.innerHTML=`<div class="single"><div class="q">${bar}<div class="stem">${q.h}</div>${opts(q.o,A[k],el[k]||{},!!el.on)}</div></div>`;
   $('mk').onclick=()=>{mk[k]=!mk[k];$('mk').setAttribute('aria-pressed',!!mk[k]);save()};
@@ -278,8 +302,8 @@ function render(){
     li.querySelector('.ch').onclick=()=>{A[k]=A[k]===l?null:l;if(el[k])el[k][l]=false;save();render()};
     const xb=li.querySelector('.xb');if(xb)xb.onclick=()=>{el[k]=el[k]||{};el[k][l]=!el[k][l];if(el[k][l]&&A[k]===l)A[k]=null;save();render()};
   });
-  body.querySelector('.single').scrollTop=0;
   wrapTables(body);math(body);
+  body.querySelector('.single').scrollTop=pos;lastQ=i+':'+k;
 }
 function opts(o,sel,ex,on){
   return `<ul class="opts">${o.map((t,j)=>{const l=L[j];return `<li class="opt${sel===l?' sel':''}${ex[l]?' x':''}" data-l="${l}"><button class="ch" aria-pressed="${sel===l}"><span class="l">${l}</span><span class="t">${t}</span></button>${on?`<button class="xb" aria-label="Cross out ${l}">${ex[l]?'Undo':l}</button>`:''}</li>`}).join('')}</ul>`;
@@ -291,12 +315,12 @@ function cellsHTML(i,cls){
 function renderCheck(){
   const i=curSec(),qs=SEC(i).qs,A=S.ans[i];
   const un=qs.filter((q,j)=>!A[j]).length;
-  $('body').innerHTML=`<div class="single"><div class="check"><h2>Check Your Work</h2><p>Можно вернуться к любому вопросу этого раздела. Когда будешь готов, нажми <b>Submit Section</b>. Когда время закончится, раздел отправится сам.</p><p class="small">${un?`Без ответа: ${un}`:'На все вопросы есть ответ.'}</p><div class="cardx"><h3 style="margin:0 0 10px">${esc(secTitle(i))}</h3><div class="legend"><span>⬚ Unanswered</span><span style="color:var(--flag)">⚑ For Review</span></div><div class="grid">${cellsHTML(i)}</div></div></div></div>`;
+  $('body').innerHTML=`<div class="single"><div class="check"><h2>Check Your Work</h2><p>You can go back to any question in this section. When you are ready, press <b>Submit Section</b>.</p><p class="small">${un?`Unanswered: ${un}`:'All questions are answered.'}</p><div class="cardx"><h3 style="margin:0 0 10px">${esc(secTitle(i))}</h3><div class="legend"><span>⬚ Unanswered</span><span style="color:var(--flag)">⚑ For Review</span></div><div class="grid">${cellsHTML(i)}</div></div></div></div>`;
   $('body').querySelectorAll('.cell').forEach(b=>b.onclick=()=>{S.cur[i]=+b.dataset.j;inCheck=false;save();render()});
 }
 $('next').onclick=()=>{
   const i=curSec(),n=SEC(i).qs.length;
-  if(inCheck){confirmBox('Submit this section?','После отправки вернуться к этому разделу будет нельзя.','Submit',finishSection);return}
+  if(inCheck){confirmBox('Submit this section?','After submitting you cannot return to this section.','Submit',finishSection);return}
   if(S.cur[i]<n-1){S.cur[i]++;save();render()}else{inCheck=true;render()}
 };
 $('back').onclick=()=>{const i=curSec();if(inCheck){inCheck=false;render();return}if(S.cur[i]>0){S.cur[i]--;save();render()}};
@@ -323,23 +347,23 @@ async function submitResults(){
   try{await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});S.sent=true;save()}catch(e){}
 }
 async function loadBoard(){
-  const el=$('board');if(!API){el.innerHTML='<p class="small">Рейтинг появится, когда будет подключена таблица.</p>';return}
+  const el=$('board');if(!API){el.innerHTML='<p class="small">The leaderboard is not available yet.</p>';return}
   try{
     const r=await fetch(API+'?action=top&version='+encodeURIComponent(D.v));const rows=await r.json();
-    if(!rows.length){el.innerHTML='<p class="small">Пока никого нет.</p>';return}
+    if(!rows.length){el.innerHTML='<p class="small">No results yet.</p>';return}
     el.innerHTML=`<table class="board"><thead><tr><th>#</th><th>Name</th><th class="n">Math</th><th class="n">CTPS</th><th class="n">Total</th></tr></thead><tbody>${rows.map((x,j)=>`<tr class="${x.name===S.name?'me':''}"><td>${j+1}</td><td>${esc(x.name)}</td><td class="n">${x.math}</td><td class="n">${x.ctps}</td><td class="n"><b>${x.total}</b></td></tr>`).join('')}</tbody></table>`;
-  }catch(e){el.innerHTML='<p class="small">Не получилось загрузить рейтинг. Обнови страницу.</p>'}
+  }catch(e){el.innerHTML='<p class="small">Could not load the leaderboard. Refresh the page.</p>'}
 }
 function showResults(){
   clearInterval(tick);show('sRes');
   if(!S.sent)submitResults().then(loadBoard);
   const sc=scores();
   const rev=[0,1].map(i=>`<div class="secrev"><h3>${esc(secTitle(i))}: ${countRight(i)} / ${SEC(i).qs.length}</h3><div class="grid">${cellsHTML(i,(q,j)=>{const a=(S.ans[i]||{})[j];return !a?'skip':a===q.a?'right':'wrong'}).replace(/data-j/g,`data-i="${i}" data-j`)}</div></div>`).join('');
-  $('sRes').innerHTML=`<div class="res"><p class="small">${esc(D.title)} · ${esc(S.name)}</p><h1 style="margin:0">Твой результат</h1>
-  <div class="big"><div class="tot">Всего<b>${sc.total}</b>из 60</div><div>Mathematics<b>${sc.m}</b>из 30 (${Math.round(sc.m/30*100)}%)</div><div>Critical Thinking &amp; PS<b>${sc.c}</b>из 30 (${Math.round(sc.c/30*100)}%)</div></div>
-  <h2>Рейтинг группы</h2><div id="board"><p class="small">Загружаю…</p></div>
-  <h2 style="margin-top:28px">Разбор ответов</h2><p class="small">Зелёный: верно, красный: неверно, с красной рамкой: без ответа. Нажми на номер, чтобы посмотреть вопрос и решение.</p>${rev}
-  <p style="margin-top:30px"><button class="btn ghost" id="other">Ввести другой код</button></p></div>`;
+  $('sRes').innerHTML=`<div class="res"><p class="small">${esc(D.title)} · ${esc(S.name)}</p><h1 style="margin:0">Your score</h1>
+  <div class="big"><div class="tot">Total<b>${sc.total}</b>out of 60</div><div>Mathematics<b>${sc.m}</b>out of 30 (${Math.round(sc.m/30*100)}%)</div><div>Critical Thinking &amp; PS<b>${sc.c}</b>out of 30 (${Math.round(sc.c/30*100)}%)</div></div>
+  <h2>Group leaderboard</h2><div id="board"><p class="small">Loading…</p></div>
+  <h2 style="margin-top:28px">Review of answers</h2><p class="small">Green: correct, red: wrong, red outline: not answered. Click a number to see the question and its solution.</p>${rev}
+  <p style="margin-top:30px"><button class="btn ghost" id="other">Enter another code</button></p></div>`;
   $('sRes').querySelectorAll('.cell').forEach(b=>b.onclick=()=>reviewQ(+b.dataset.i,+b.dataset.j));
   $('other').onclick=()=>{sessionStorage.removeItem('nuetmock:code');location.reload()};
   if(S.sent)loadBoard();
@@ -347,7 +371,7 @@ function showResults(){
 function reviewQ(i,j){
   const q=SEC(i).qs[j],a=(S.ans[i]||{})[j];
   let h=`<h2>${esc(SEC(i).title)} · Question ${j+1}</h2><div class="stem">${q.h}</div><ul class="opts">${q.o.map((t,k)=>{const l=L[k];return `<li class="opt${l===q.a?' ok':l===a?' bad':''}"><button class="ch" tabindex="-1"><span class="l">${l}</span><span class="t">${t}</span></button></li>`}).join('')}</ul>`;
-  h+=`<div class="ansline">Твой ответ: <b>${a?esc(a):'—'}</b> ${a===q.a?'✅':'❌'} · Верный ответ: <b>${q.a}</b><br>${q.s}</div><div class="row"><button class="btn" data-close>Close</button></div>`;
+  h+=`<div class="ansline">Your answer: <b>${a?esc(a):'—'}</b> ${a===q.a?'✅':'❌'} · Correct answer: <b>${q.a}</b><br>${q.s}</div><div class="row"><button class="btn" data-close>Close</button></div>`;
   openModal(h);wrapTables($('modalBox'));math($('modalBox'));
 }
 
