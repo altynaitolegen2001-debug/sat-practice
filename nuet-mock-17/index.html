@@ -133,6 +133,7 @@ body{font-family:"Segoe UI","Noto Sans",system-ui,sans-serif}
 table.dt th{background:#eef2ff}
 .cell{border-color:#c7d2fe;color:var(--blue)}
 .big .tot{background:#eef2ff;border-color:#c7d2fe}
+.tmr{font-weight:700;font-variant-numeric:tabular-nums;font-size:17px;min-width:64px;text-align:center}.tmr.low{color:var(--red)}.tmr.over{color:var(--red);font-size:14px}
 </style>
 </head>
 <body>
@@ -172,7 +173,7 @@ table.dt th{background:#eef2ff}
 <section id="sTest" hidden style="flex:1;display:flex;flex-direction:column;min-height:0">
   <header class="top">
     <div><h1 id="modTitle">Section 1: Mathematics</h1></div>
-    <div><button class="btn ghost" id="reloadBtn" title="If the page looks empty or stuck, press this. Your answers are saved." style="min-height:34px;padding:4px 14px;font-size:14px">&#8635; Refresh</button></div>
+    <div style="display:flex;align-items:center;gap:12px"><span id="tmr" class="tmr" title="Time left in this section"></span><button class="btn ghost" id="reloadBtn" title="If the page looks empty or stuck, press this. Your answers are saved." style="min-height:34px;padding:4px 14px;font-size:14px">&#8635; Refresh</button></div>
     <div class="sp"></div>
   </header>
   <div id="body" style="flex:1;display:flex;min-height:0"></div>
@@ -208,6 +209,7 @@ table.dt th{background:#eef2ff}
 const API = 'https://script.google.com/macros/s/AKfycbwedXk_9s17OG61i8_EWt9utjk8buR0fbmBp4vT8D1LatEc9fvbIgUnfBaQEgM6MuCdwg/exec'; // Google Apps Script web app URL (results sheet + leaderboard)
 const SALT = 'nuetmock|';
 const BREAK = 10*60;
+const SECMIN = 60; // minutes per section
 
 // ---------- helpers ----------
 const $=id=>document.getElementById(id);
@@ -286,11 +288,26 @@ function startStage0(){
   $('modTitle').textContent=secTitle(i);
   $('who').textContent=S.name;
   render();
+  updTimer();tick=setInterval(updTimer,1000);
+}
+function secLeft(){return S.end[S.stage]+SECMIN*60000-Date.now()}
+function updTimer(){
+  const M=STAGES[S.stage];if(!M||M.brk||$('sTest').hidden)return;
+  const i=M.sec,left=secLeft(),t=$('tmr');S.ext=S.ext||{};
+  if(S.ext[i]){t.className='tmr over';t.textContent='Extra time +'+fmt(-left/1000);return}
+  t.className='tmr'+(left<5*60000?' low':'');t.textContent=fmt(left/1000);
+  if(left<=0&&$('modal').hidden)timeUp(i);
+}
+function timeUp(i){
+  $('pop').hidden=true;
+  openModal(`<h2>Time is up</h2><p>The ${SECMIN} minutes for this section are over.</p><p class="small">If something went wrong (for example, the internet or the page stopped working), you can continue. Your teacher will see that extra time was used and which answers were given after the time ended.</p><div class="row"><button class="btn ghost" id="extB">Continue (extra time)</button><button class="btn" id="subB">Submit section</button></div>`);
+  $('subB').onclick=()=>{closeModal();finishSection()};
+  $('extB').onclick=()=>{S.ext=S.ext||{};S.ext[i]={at:Date.now()};save();closeModal();updTimer()};
 }
 $('reloadBtn').onclick=()=>{try{if(S)save()}catch(e){}location.reload()};
 $('brkSkip').onclick=()=>nextStage();
 function nextStage(){clearInterval(tick);S.stage++;save();startStage()}
-function finishSection(){clearInterval(tick);closeModal();$('pop').hidden=true;nextStage()}
+function finishSection(){clearInterval(tick);try{const i=curSec();S.fin=S.fin||{};S.fin[i]=Date.now()}catch(e){}closeModal();$('pop').hidden=true;nextStage()}
 const curSec=()=>STAGES[S.stage].sec;
 
 const FLAG='<svg viewBox="0 0 16 20"><path d="M1 1h14v18l-7-5-7 5z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
@@ -308,7 +325,7 @@ function render(){
   $('el').onclick=()=>{el.on=!el.on;save();render()};
   body.querySelectorAll('.opt').forEach(li=>{
     const l=li.dataset.l;
-    li.querySelector('.ch').onclick=()=>{A[k]=A[k]===l?null:l;if(el[k])el[k][l]=false;save();render()};
+    li.querySelector('.ch').onclick=()=>{A[k]=A[k]===l?null:l;if(S.ext&&S.ext[i]){S.late=S.late||{};(S.late[i]=S.late[i]||{})[k]=true}if(el[k])el[k][l]=false;save();render()};
     const xb=li.querySelector('.xb');if(xb)xb.onclick=()=>{el[k]=el[k]||{};el[k][l]=!el[k][l];if(el[k][l]&&A[k]===l)A[k]=null;save();render()};
   });
   wrapTables(body);math(body);
@@ -351,8 +368,10 @@ function scores(){const m=countRight(0),c=countRight(1);return {m,c,total:m+c}}
 async function submitResults(){
   if(S.sent||!API)return;
   const sc=scores();
-  const det=i=>SEC(i).qs.map((q,j)=>(S.ans[i]||{})[j]||'-').join('');
-  const payload={action:'submit',name:S.name,version:D.v,math:sc.m,ctps:sc.c,total:sc.total,mathAns:det(0),ctpsAns:det(1),minutes:Math.round((Date.now()-S.started)/60000),id:FID+':'+S.started};
+  const late=i=>(S.late||{})[i]||{};
+  const det=i=>SEC(i).qs.map((q,j)=>{const a=(S.ans[i]||{})[j];return a?(late(i)[j]?a.toLowerCase():a):'-'}).join('');
+  const extra=[0,1].map(i=>{const x=(S.ext||{})[i];if(!x)return '';const st=S.end[STAGES.findIndex(m=>m.sec===i)],fin=(S.fin||{})[i]||Date.now(),over=Math.max(0,Math.round((fin-st)/60000)-SECMIN);const lq=Object.keys(late(i)).filter(j=>late(i)[j]).map(j=>+j+1).sort((a,b)=>a-b);return (i?'CTPS':'Math')+': +'+over+' мин'+(lq.length?', после времени: '+lq.join(', '):', новых ответов нет')}).filter(Boolean).join('; ');
+  const payload={action:'submit',name:S.name,version:D.v,math:sc.m,ctps:sc.c,total:sc.total,mathAns:det(0),ctpsAns:det(1),minutes:Math.round((Date.now()-S.started)/60000),extra,id:FID+':'+S.started};
   try{await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});S.sent=true;save();const n=document.getElementById('sendNote');if(n)n.textContent=''}catch(e){const n=document.getElementById('sendNote');if(n)n.textContent='Your results have not been sent yet (no internet). Open this link again on this device when you are online: they will be sent automatically.'}
 }
 async function loadBoard(){
