@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>NUET Mock Test</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Serif:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="katex/katex.min.css">
+<script defer src="katex/katex.min.js"></script>
+<script defer src="katex/contrib/auto-render.min.js"></script>
+<style>
+:root{--bg:#fff;--ink:#1b1b1b;--mute:#5b5f66;--line:#d4d6da;--soft:#f4f5f7;--blue:#1f4fb8;--red:#c62828;--green:#1b7f3b;--flag:#c62828}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans",system-ui,sans-serif;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+.center{flex:1;display:grid;place-items:center;padding:24px;background:linear-gradient(180deg,#f3f6fc,#fff)}
+.card{width:min(540px,100%);background:#fff;border:1px solid var(--line);border-radius:16px;padding:28px;box-shadow:0 8px 30px #0001}
+.card h1{font-size:26px;margin:0 0 4px}
+.card p{color:var(--mute);margin:6px 0 16px}
+.card label{display:block;font-weight:600;margin:14px 0 6px}
+.card input{width:100%;font:18px "Noto Sans",sans-serif;padding:10px 12px;border:2px solid var(--line);border-radius:10px}
+.card input:focus{border-color:var(--blue);outline:none}
+.err{color:var(--red);font-size:14px;min-height:20px;margin-top:8px}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:22px;padding:8px 22px;min-height:44px;font-weight:700}
+.btn.ghost{background:none;color:var(--blue);border:2px solid var(--blue)}
+.btn:disabled{opacity:.4;cursor:default}
+.card .btn{width:100%;margin-top:16px;font-size:17px}
+.steps{margin:10px 0 0;padding-left:20px}
+.steps li{margin:4px 0}
+.small{font-size:13px;color:var(--mute)}
+/* test */
+.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:8px 20px;background:var(--soft);border-bottom:1px solid var(--line)}
+.top h1{font-size:16px;margin:0;font-weight:700}
+.clock{text-align:center}
+.clock b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.clock b.low{color:var(--red)}
+.clock button{font-size:12px;border:1px solid var(--line);background:#fff;border-radius:20px;padding:1px 12px;min-height:28px}
+.single{flex:1;overflow:auto;padding:24px 20px 48px}
+.q{max-width:780px;margin:0 auto}
+.qbar{display:flex;align-items:center;gap:12px;background:var(--soft);border-bottom:1px solid var(--line);margin-bottom:18px}
+.num{background:var(--ink);color:#fff;font-weight:700;padding:6px 12px;min-width:44px;text-align:center}
+.mark{background:none;border:0;display:flex;gap:6px;align-items:center;min-height:44px;font-size:15px}
+.mark svg{width:16px;height:20px}
+.mark[aria-pressed=true] path{fill:var(--flag)}
+.elim{margin-left:auto;border:1px solid var(--ink);background:none;border-radius:6px;font-size:13px;font-weight:700;padding:2px 8px;margin-right:8px;min-height:32px;text-decoration:line-through}
+.elim[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.stem{font-family:"Noto Serif",Georgia,serif;font-size:17px;line-height:1.65;margin:0 0 18px}
+.stem p{margin:0 0 12px}
+.stem ul{margin:0 0 12px;padding-left:22px}
+.stem .nts{font-size:14px;font-style:italic;color:var(--mute)}
+.fig{display:block;max-width:100%;height:auto;margin:6px auto 16px}
+table.dt{border-collapse:collapse;margin:6px 0 16px;font-family:"Noto Sans",sans-serif;font-size:15px}
+table.dt th,table.dt td{border:1px solid #8a8f98;padding:6px 12px;text-align:center}
+table.dt th{background:#eef1f7;font-weight:600}
+table.dt tbody tr:nth-child(even) td{background:#fafbfc}
+.tw{overflow-x:auto}
+.opts{display:grid;gap:10px;padding:0;margin:0;list-style:none}
+.opt{display:flex;align-items:center;gap:8px}
+.opt>button.ch{flex:1;display:flex;align-items:center;gap:14px;text-align:left;background:#fff;border:2px solid var(--line);border-radius:10px;padding:10px 14px;min-height:52px;font-family:"Noto Serif",Georgia,serif;font-size:16px}
+.opt>button.ch:hover{border-color:var(--ink)}
+.opt .l{flex:none;width:30px;height:30px;border:2px solid var(--ink);border-radius:50%;display:grid;place-items:center;font:700 14px "Noto Sans",sans-serif}
+.opt.sel>button.ch{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.opt.sel .l{background:var(--blue);border-color:var(--blue);color:#fff}
+.opt.x>button.ch{opacity:.45}
+.opt.x>button.ch .t{text-decoration:line-through}
+.opt .xb{flex:none;width:44px;height:44px;border:0;background:none;font-weight:700;text-decoration:line-through}
+.opt.x .xb{text-decoration:none;font-size:13px;color:var(--blue)}
+.opt.ok>button.ch{border-color:var(--green);box-shadow:0 0 0 2px var(--green)}
+.opt.bad>button.ch{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+.bot{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:8px 20px;border-top:1px solid var(--line);background:var(--soft)}
+.bot .who{font-weight:600;font-size:15px}
+.qnav{justify-self:center;background:var(--ink);color:#fff;border:0;border-radius:8px;padding:8px 16px;min-height:44px;font-weight:700;font-size:15px}
+.nav{justify-self:end;display:flex;gap:8px}
+.pop{position:fixed;inset:auto 0 70px 0;margin:0 auto;width:min(600px,94vw);background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 40px #0005;padding:18px;z-index:5}
+.pop h2{font-size:17px;margin:0 0 6px;text-align:center}
+.legend{display:flex;justify-content:center;gap:18px;font-size:13px;color:var(--mute);border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px;flex-wrap:wrap}
+.grid{display:flex;flex-wrap:wrap;gap:10px}
+.cell{position:relative;width:44px;height:44px;flex:none;border:2px dashed var(--ink);background:#fff;color:var(--blue);font-weight:700;border-radius:4px}
+.cell.ans{border:2px solid var(--blue);background:var(--blue);color:#fff}
+.cell.cur::after{content:"";position:absolute;left:50%;top:-12px;transform:translateX(-50%);border:6px solid transparent;border-top-color:var(--ink)}
+.cell.fl::before{content:"";position:absolute;right:-6px;top:-7px;width:12px;height:14px;background:var(--flag);clip-path:polygon(0 0,100% 0,100% 100%,50% 70%,0 100%)}
+.cell.right{background:var(--green);border:2px solid var(--green);color:#fff}
+.cell.wrong{background:var(--red);border:2px solid var(--red);color:#fff}
+.cell.skip{border:2px solid var(--red);color:var(--red)}
+.pop .go{display:block;margin:14px auto 0}
+.modal{position:fixed;inset:0;background:#0007;display:grid;place-items:center;z-index:6;padding:16px}
+.box{background:#fff;border-radius:14px;max-width:800px;width:100%;max-height:90vh;overflow:auto;padding:22px}
+.box h2{margin:0 0 10px;font-size:20px}
+.box .row{display:flex;justify-content:flex-end;gap:10px;margin-top:16px;flex-wrap:wrap}
+.check{max-width:760px;margin:0 auto;text-align:center}
+.check h2{font-size:30px;margin:6px 0}
+.check .cardx{border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:18px;text-align:left}
+.res{max-width:900px;margin:0 auto}
+.big{display:flex;gap:16px;flex-wrap:wrap;margin:16px 0 22px}
+.big div{flex:1 1 180px;border:1px solid var(--line);border-radius:14px;padding:14px 18px;font-size:14px;color:var(--mute)}
+.big b{display:block;font-size:40px;color:var(--ink);line-height:1.1}
+.big .tot{background:#eef2fb;border-color:#c9d4f2}
+.board{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}
+.board th,.board td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left}
+.board td.n,.board th.n{text-align:right;font-variant-numeric:tabular-nums}
+.board tr.me{background:#fff7dd;font-weight:700}
+.secrev{margin:18px 0}
+.secrev h3{margin:0 0 8px}
+.brk{flex:1;display:grid;place-items:center;text-align:center;padding:20px}
+.brk b{font-size:56px;font-variant-numeric:tabular-nums;display:block}
+.ansline{margin-top:14px;padding:10px 14px;border-radius:8px;background:var(--soft)}
+@media (max-width:640px){.top{grid-template-columns:1fr auto}.top .sp{display:none}.bot{grid-template-columns:auto 1fr}.bot .who{display:none}.single{padding:16px 12px 40px}.stem{font-size:16px}table.dt th,table.dt td{padding:5px 7px;font-size:14px}}
+</style>
+</head>
+<body>
+
+<section id="sCode" class="center">
+  <form class="card" id="fCode" autocomplete="off">
+    <h1>NUET Mock Test</h1>
+    <p>Пробный NUET онлайн: Mathematics и Critical Thinking &amp; Problem Solving.</p>
+    <label for="code">Код доступа / Қатысу коды</label>
+    <input id="code" placeholder="например NUET-0000" autocapitalize="characters" spellcheck="false">
+    <div class="err" id="codeErr" aria-live="polite"></div>
+    <button class="btn" id="codeBtn">Продолжить</button>
+    <p class="small" style="margin-top:14px">Код скажет преподаватель.</p>
+  </form>
+</section>
+
+<section id="sName" class="center" hidden>
+  <form class="card" id="fName" autocomplete="off">
+    <h1 id="testTitle">NUET Mock</h1>
+    <p>Напиши имя и фамилию, как в списке группы. Они появятся в рейтинге.</p>
+    <label for="nm">Имя и фамилия / Аты-жөні</label>
+    <input id="nm" maxlength="40" placeholder="Aruzhan Serikova">
+    <div class="err" id="nmErr" aria-live="polite"></div>
+    <ol class="steps">
+      <li>Mathematics: 30 вопросов, 60 минут.</li>
+      <li>Перерыв 10 минут (можно пропустить).</li>
+      <li>Critical Thinking &amp; Problem Solving: 30 вопросов, 60 минут.</li>
+      <li>Калькулятор нельзя, как на настоящем NUET. Приготовь бумагу и ручку.</li>
+      <li>Внутри раздела можно возвращаться к вопросам. В прошлый раздел вернуться нельзя.</li>
+      <li>В конце увидишь свой результат, разбор и рейтинг группы.</li>
+    </ol>
+    <button class="btn">Начать тест</button>
+  </form>
+</section>
+
+<section id="sTest" hidden style="flex:1;display:flex;flex-direction:column;min-height:0">
+  <header class="top">
+    <div><h1 id="modTitle">Section 1: Mathematics</h1></div>
+    <div class="clock"><b id="clock">60:00</b><button id="hideClock">Hide</button></div>
+    <div class="sp"></div>
+  </header>
+  <div id="body" style="flex:1;display:flex;min-height:0"></div>
+  <footer class="bot">
+    <div class="who" id="who"></div>
+    <button class="qnav" id="qnav" aria-expanded="false">Question 1 of 30 ▴</button>
+    <div class="nav"><button class="btn" id="back">Back</button><button class="btn" id="next">Next</button></div>
+  </footer>
+  <div class="pop" id="pop" hidden>
+    <h2 id="popTitle"></h2>
+    <div class="legend"><span>▾ Current</span><span>⬚ Unanswered</span><span style="color:var(--flag)">⚑ For Review</span></div>
+    <div class="grid" id="popGrid"></div>
+    <button class="btn ghost go" id="toCheck">Go to Review Page</button>
+  </div>
+</section>
+
+<section id="sBreak" class="brk" hidden>
+  <div>
+    <p class="small">Mathematics завершён</p>
+    <h2>Перерыв / Break</h2>
+    <b id="brkClock">10:00</b>
+    <p>Следующий раздел: <b style="font-size:inherit;display:inline">Critical Thinking &amp; Problem Solving</b>, 60 минут.</p>
+    <button class="btn" id="brkSkip">Начать сейчас</button>
+  </div>
+</section>
+
+<section id="sRes" class="single" hidden></section>
+
+<div class="modal" id="modal" hidden><div class="box" role="dialog" aria-modal="true" id="modalBox"></div></div>
+
+<script>
+// ---------- config ----------
+const API = ''; // Google Apps Script web app URL (results sheet + leaderboard)
+const SALT = 'nuetmock|';
+const BREAK = 10*60;
+
+// ---------- helpers ----------
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const L='ABCDE';
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function decrypt(buf,code){
+  const salt=buf.slice(0,16),iv=buf.slice(16,28),ct=buf.slice(28);
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,ct);
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+function math(el){if(window.renderMathInElement)renderMathInElement(el,{delimiters:[{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false});else setTimeout(()=>math(el),150)}
+function wrapTables(el){el.querySelectorAll('table.dt').forEach(t=>{if(!t.parentElement.classList.contains('tw')){const w=document.createElement('div');w.className='tw';t.replaceWith(w);w.appendChild(t)}})}
+
+// ---------- state ----------
+let D=null,FID='',S=null,tick=null,inCheck=false;
+const KEY=()=>'nuetmock:'+FID;
+function save(){localStorage.setItem(KEY(),JSON.stringify(S))}
+// stages: 0 = section 1, 1 = break, 2 = section 2, 3 = results
+const STAGES=[{sec:0},{brk:true},{sec:1}];
+const SEC=i=>D.sections[i];
+function secTitle(i){return `Section ${i+1}: ${SEC(i).title}`}
+function countRight(i){const A=S.ans[i]||{};return SEC(i).qs.reduce((n,q,k)=>n+(A[k]===q.a?1:0),0)}
+
+$('fCode').onsubmit=async e=>{
+  e.preventDefault();
+  const code=$('code').value.trim().toUpperCase().replace(/\s+/g,'');
+  if(!code){$('codeErr').textContent='Введи код.';return}
+  $('codeBtn').disabled=true;$('codeErr').textContent='Проверяю…';
+  try{
+    const fid=(await sha(SALT+code)).slice(0,20);
+    const r=await fetch('data/'+fid+'.bin');
+    if(!r.ok)throw 0;
+    D=await decrypt(await r.arrayBuffer(),code);
+    FID=fid;
+    sessionStorage.setItem('nuetmock:code',code);
+    const old=localStorage.getItem(KEY());
+    S=old?JSON.parse(old):null;
+    $('codeErr').textContent='';
+    if(S&&S.name){resume()}else{$('testTitle').textContent=D.title;show('sName');$('nm').focus()}
+  }catch(err){$('codeErr').textContent='Неверный код. Проверь и попробуй ещё раз.'}
+  $('codeBtn').disabled=false;
+};
+function show(id){for(const s of ['sCode','sName','sTest','sBreak','sRes'])$(s).hidden=s!==id}
+
+$('fName').onsubmit=e=>{
+  e.preventDefault();
+  const nm=$('nm').value.trim().replace(/\s+/g,' ');
+  if(nm.length<3||!/\s/.test(nm)){$('nmErr').textContent='Напиши имя и фамилию.';return}
+  S={name:nm,v:D.v,stage:0,ans:{},mark:{},elim:{},end:{},cur:{},started:Date.now()};
+  save();startStage();
+};
+function resume(){if(S.stage>=STAGES.length){showResults();return}startStage()}
+
+function startStage(){
+  clearInterval(tick);
+  const M=STAGES[S.stage];
+  if(!M){showResults();return}
+  if(M.brk){
+    if(!S.end[S.stage]){S.end[S.stage]=Date.now()+BREAK*1000;save()}
+    show('sBreak');
+    const up=()=>{const left=(S.end[S.stage]-Date.now())/1000;$('brkClock').textContent=fmt(left);if(left<=0)nextStage()};
+    up();tick=setInterval(up,500);return;
+  }
+  const i=M.sec;
+  if(!S.end[S.stage]){S.end[S.stage]=Date.now()+SEC(i).min*60*1000;S.ans[i]={};S.mark[i]={};S.elim[i]={};S.cur[i]=0;save()}
+  show('sTest');inCheck=false;
+  $('modTitle').textContent=secTitle(i);
+  $('who').textContent=S.name;
+  render();
+  const up=()=>{const left=(S.end[S.stage]-Date.now())/1000;const c=$('clock');c.textContent=fmt(left);c.classList.toggle('low',left<300);if(left<=0)finishSection()};
+  up();tick=setInterval(up,500);
+}
+$('brkSkip').onclick=()=>nextStage();
+function nextStage(){clearInterval(tick);S.stage++;save();startStage()}
+function finishSection(){clearInterval(tick);closeModal();$('pop').hidden=true;nextStage()}
+const curSec=()=>STAGES[S.stage].sec;
+
+const FLAG='<svg viewBox="0 0 16 20"><path d="M1 1h14v18l-7-5-7 5z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+function render(){
+  const i=curSec(),qs=SEC(i).qs,k=S.cur[i]||0,q=qs[k],A=S.ans[i],mk=S.mark[i],el=S.elim[i];
+  const body=$('body');
+  $('qnav').textContent=inCheck?'Review page':`Question ${k+1} of ${qs.length} ▴`;
+  $('back').disabled=!inCheck&&k===0;
+  $('next').textContent=inCheck?'Submit Section':(k===qs.length-1?'Review':'Next');
+  if(inCheck){renderCheck();return}
+  const bar=`<div class="qbar"><span class="num">${k+1}</span><button class="mark" id="mk" aria-pressed="${!!mk[k]}">${FLAG}Mark for Review</button><button class="elim" id="el" aria-pressed="${!!el.on}" title="Answer eliminator">ABC</button></div>`;
+  body.innerHTML=`<div class="single"><div class="q">${bar}<div class="stem">${q.h}</div>${opts(q.o,A[k],el[k]||{},!!el.on)}</div></div>`;
+  $('mk').onclick=()=>{mk[k]=!mk[k];$('mk').setAttribute('aria-pressed',!!mk[k]);save()};
+  $('el').onclick=()=>{el.on=!el.on;save();render()};
+  body.querySelectorAll('.opt').forEach(li=>{
+    const l=li.dataset.l;
+    li.querySelector('.ch').onclick=()=>{A[k]=A[k]===l?null:l;if(el[k])el[k][l]=false;save();render()};
+    const xb=li.querySelector('.xb');if(xb)xb.onclick=()=>{el[k]=el[k]||{};el[k][l]=!el[k][l];if(el[k][l]&&A[k]===l)A[k]=null;save();render()};
+  });
+  body.querySelector('.single').scrollTop=0;
+  wrapTables(body);math(body);
+}
+function opts(o,sel,ex,on){
+  return `<ul class="opts">${o.map((t,j)=>{const l=L[j];return `<li class="opt${sel===l?' sel':''}${ex[l]?' x':''}" data-l="${l}"><button class="ch" aria-pressed="${sel===l}"><span class="l">${l}</span><span class="t">${t}</span></button>${on?`<button class="xb" aria-label="Cross out ${l}">${ex[l]?'Undo':l}</button>`:''}</li>`}).join('')}</ul>`;
+}
+function cellsHTML(i,cls){
+  const qs=SEC(i).qs,A=S.ans[i]||{},mk=S.mark[i]||{},k=S.cur[i]||0;
+  return qs.map((q,j)=>{let c='cell';if(cls){c+=' '+cls(q,j)}else{if(A[j])c+=' ans';if(j===k&&!inCheck)c+=' cur'}if(!cls&&mk[j])c+=' fl';return `<button class="${c}" data-j="${j}">${j+1}</button>`}).join('');
+}
+function renderCheck(){
+  const i=curSec(),qs=SEC(i).qs,A=S.ans[i];
+  const un=qs.filter((q,j)=>!A[j]).length;
+  $('body').innerHTML=`<div class="single"><div class="check"><h2>Check Your Work</h2><p>Можно вернуться к любому вопросу этого раздела. Когда будешь готов, нажми <b>Submit Section</b>. Когда время закончится, раздел отправится сам.</p><p class="small">${un?`Без ответа: ${un}`:'На все вопросы есть ответ.'}</p><div class="cardx"><h3 style="margin:0 0 10px">${esc(secTitle(i))}</h3><div class="legend"><span>⬚ Unanswered</span><span style="color:var(--flag)">⚑ For Review</span></div><div class="grid">${cellsHTML(i)}</div></div></div></div>`;
+  $('body').querySelectorAll('.cell').forEach(b=>b.onclick=()=>{S.cur[i]=+b.dataset.j;inCheck=false;save();render()});
+}
+$('next').onclick=()=>{
+  const i=curSec(),n=SEC(i).qs.length;
+  if(inCheck){confirmBox('Submit this section?','После отправки вернуться к этому разделу будет нельзя.','Submit',finishSection);return}
+  if(S.cur[i]<n-1){S.cur[i]++;save();render()}else{inCheck=true;render()}
+};
+$('back').onclick=()=>{const i=curSec();if(inCheck){inCheck=false;render();return}if(S.cur[i]>0){S.cur[i]--;save();render()}};
+$('qnav').onclick=()=>{
+  const p=$('pop');if(!p.hidden){p.hidden=true;$('qnav').setAttribute('aria-expanded','false');return}
+  const i=curSec();$('popTitle').textContent=secTitle(i);$('popGrid').innerHTML=cellsHTML(i);
+  $('popGrid').querySelectorAll('.cell').forEach(b=>b.onclick=()=>{S.cur[i]=+b.dataset.j;inCheck=false;p.hidden=true;save();render()});
+  p.hidden=false;$('qnav').setAttribute('aria-expanded','true');
+};
+$('toCheck').onclick=()=>{inCheck=true;$('pop').hidden=true;render()};
+$('hideClock').onclick=()=>{const c=$('clock');c.style.visibility=c.style.visibility==='hidden'?'':'hidden';$('hideClock').textContent=c.style.visibility?'Show':'Hide'};
+function openModal(html){$('modalBox').innerHTML=html;$('modal').hidden=false;$('modalBox').querySelectorAll('[data-close]').forEach(b=>b.onclick=closeModal)}
+function closeModal(){$('modal').hidden=true}
+$('modal').onclick=e=>{if(e.target===$('modal'))closeModal()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();$('pop').hidden=true}});
+function confirmBox(t,msg,ok,fn){openModal(`<h2>${esc(t)}</h2><p>${esc(msg)}</p><div class="row"><button class="btn ghost" data-close>Cancel</button><button class="btn" id="okb">${esc(ok)}</button></div>`);$('okb').onclick=()=>{closeModal();fn()}}
+
+// ---------- results ----------
+function scores(){const m=countRight(0),c=countRight(1);return {m,c,total:m+c}}
+async function submitResults(){
+  if(S.sent||!API)return;
+  const sc=scores();
+  const det=i=>SEC(i).qs.map((q,j)=>(S.ans[i]||{})[j]||'-').join('');
+  const payload={action:'submit',name:S.name,version:D.v,math:sc.m,ctps:sc.c,total:sc.total,mathAns:det(0),ctpsAns:det(1),minutes:Math.round((Date.now()-S.started)/60000),id:FID+':'+S.started};
+  try{await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});S.sent=true;save()}catch(e){}
+}
+async function loadBoard(){
+  const el=$('board');if(!API){el.innerHTML='<p class="small">Рейтинг появится, когда будет подключена таблица.</p>';return}
+  try{
+    const r=await fetch(API+'?action=top&version='+encodeURIComponent(D.v));const rows=await r.json();
+    if(!rows.length){el.innerHTML='<p class="small">Пока никого нет.</p>';return}
+    el.innerHTML=`<table class="board"><thead><tr><th>#</th><th>Name</th><th class="n">Math</th><th class="n">CTPS</th><th class="n">Total</th></tr></thead><tbody>${rows.map((x,j)=>`<tr class="${x.name===S.name?'me':''}"><td>${j+1}</td><td>${esc(x.name)}</td><td class="n">${x.math}</td><td class="n">${x.ctps}</td><td class="n"><b>${x.total}</b></td></tr>`).join('')}</tbody></table>`;
+  }catch(e){el.innerHTML='<p class="small">Не получилось загрузить рейтинг. Обнови страницу.</p>'}
+}
+function showResults(){
+  clearInterval(tick);show('sRes');
+  if(!S.sent)submitResults().then(loadBoard);
+  const sc=scores();
+  const rev=[0,1].map(i=>`<div class="secrev"><h3>${esc(secTitle(i))}: ${countRight(i)} / ${SEC(i).qs.length}</h3><div class="grid">${cellsHTML(i,(q,j)=>{const a=(S.ans[i]||{})[j];return !a?'skip':a===q.a?'right':'wrong'}).replace(/data-j/g,`data-i="${i}" data-j`)}</div></div>`).join('');
+  $('sRes').innerHTML=`<div class="res"><p class="small">${esc(D.title)} · ${esc(S.name)}</p><h1 style="margin:0">Твой результат</h1>
+  <div class="big"><div class="tot">Всего<b>${sc.total}</b>из 60</div><div>Mathematics<b>${sc.m}</b>из 30 (${Math.round(sc.m/30*100)}%)</div><div>Critical Thinking &amp; PS<b>${sc.c}</b>из 30 (${Math.round(sc.c/30*100)}%)</div></div>
+  <h2>Рейтинг группы</h2><div id="board"><p class="small">Загружаю…</p></div>
+  <h2 style="margin-top:28px">Разбор ответов</h2><p class="small">Зелёный: верно, красный: неверно, с красной рамкой: без ответа. Нажми на номер, чтобы посмотреть вопрос и решение.</p>${rev}
+  <p style="margin-top:30px"><button class="btn ghost" id="other">Ввести другой код</button></p></div>`;
+  $('sRes').querySelectorAll('.cell').forEach(b=>b.onclick=()=>reviewQ(+b.dataset.i,+b.dataset.j));
+  $('other').onclick=()=>{sessionStorage.removeItem('nuetmock:code');location.reload()};
+  if(S.sent)loadBoard();
+}
+function reviewQ(i,j){
+  const q=SEC(i).qs[j],a=(S.ans[i]||{})[j];
+  let h=`<h2>${esc(SEC(i).title)} · Question ${j+1}</h2><div class="stem">${q.h}</div><ul class="opts">${q.o.map((t,k)=>{const l=L[k];return `<li class="opt${l===q.a?' ok':l===a?' bad':''}"><button class="ch" tabindex="-1"><span class="l">${l}</span><span class="t">${t}</span></button></li>`}).join('')}</ul>`;
+  h+=`<div class="ansline">Твой ответ: <b>${a?esc(a):'—'}</b> ${a===q.a?'✅':'❌'} · Верный ответ: <b>${q.a}</b><br>${q.s}</div><div class="row"><button class="btn" data-close>Close</button></div>`;
+  openModal(h);wrapTables($('modalBox'));math($('modalBox'));
+}
+
+(()=>{const n=new URLSearchParams(location.search).get('name');if(n&&!n.includes('{{')&&n.trim())$('nm').value=n.trim()})();
+(async()=>{const c=sessionStorage.getItem('nuetmock:code');if(c){$('code').value=c;$('fCode').requestSubmit()}})();
+</script>
+</body>
+</html>
