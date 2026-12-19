@@ -140,7 +140,7 @@ table.dt th{background:#eef2ff}
 <section id="sCode" class="center">
   <form class="card" id="fCode" autocomplete="off">
     <h1>NUET Mock Test</h1>
-    <p>Online NUET practice test: Mathematics.</p>
+    <p>Online NUET practice test: Mathematics and Critical Thinking &amp; Problem Solving.</p>
     <label for="code">Access code</label>
     <input id="code" placeholder="e.g. NUET-0000" autocapitalize="characters" spellcheck="false">
     <div class="err" id="codeErr" aria-live="polite"></div>
@@ -158,7 +158,9 @@ table.dt th{background:#eef2ff}
     <div class="err" id="nmErr" aria-live="polite"></div>
     <ol class="steps">
       <li>Mathematics: 30 questions.</li>
-      <li>There is no timer. In the real NUET this section lasts 60 minutes.</li>
+      <li>You can take a break between the sections.</li>
+      <li>Critical Thinking &amp; Problem Solving: 30 questions.</li>
+      <li>There is no timer. In the real NUET each section lasts 60 minutes.</li>
       <li>No calculator, as in the real NUET. Have paper and a pen ready.</li>
       <li>You can go back to questions within a section, but not to a previous section.</li>
       <li>At the end you will see your score, the solutions and the group leaderboard.</li>
@@ -228,7 +230,7 @@ let D=null,FID='',S=null,tick=null,inCheck=false,lastQ=null;
 const KEY=()=>'nuetmock:'+FID;
 function save(){localStorage.setItem(KEY(),JSON.stringify(S))}
 // stages: 0 = section 1, 1 = break, 2 = section 2, 3 = results
-const STAGES=[{sec:0}];
+const STAGES=[{sec:0},{brk:true},{sec:1}];
 const SEC=i=>D.sections[i];
 function secTitle(i){return `Section ${i+1}: ${SEC(i).title}`}
 function countRight(i){const A=S.ans[i]||{};return SEC(i).qs.reduce((n,q,k)=>n+(A[k]===q.a?1:0),0)}
@@ -247,6 +249,7 @@ $('fCode').onsubmit=async e=>{
     sessionStorage.setItem('nuetmock:code',code);
     const old=localStorage.getItem(KEY());
     S=old?JSON.parse(old):null;
+    if(S&&S.v!==D.v)S=null;
     $('codeErr').textContent='';
     if(S&&S.name){resume()}else{$('testTitle').textContent=D.title;show('sName');$('nm').focus()}
   }catch(err){$('codeErr').textContent='Wrong code. Check it and try again.'}
@@ -336,12 +339,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();$('pop
 function confirmBox(t,msg,ok,fn){openModal(`<h2>${esc(t)}</h2><p>${esc(msg)}</p><div class="row"><button class="btn ghost" data-close>Cancel</button><button class="btn" id="okb">${esc(ok)}</button></div>`);$('okb').onclick=()=>{closeModal();fn()}}
 
 // ---------- results ----------
-function scores(){const m=countRight(0);return {m,c:0,total:m}}
+function scores(){const m=countRight(0),c=countRight(1);return {m,c,total:m+c}}
 async function submitResults(){
   if(S.sent||!API)return;
   const sc=scores();
   const det=i=>SEC(i).qs.map((q,j)=>(S.ans[i]||{})[j]||'-').join('');
-  const payload={action:'submit',name:S.name,version:D.v,math:sc.m,ctps:sc.c,total:sc.total,mathAns:det(0),ctpsAns:'',minutes:Math.round((Date.now()-S.started)/60000),id:FID+':'+S.started};
+  const payload={action:'submit',name:S.name,version:D.v,math:sc.m,ctps:sc.c,total:sc.total,mathAns:det(0),ctpsAns:det(1),minutes:Math.round((Date.now()-S.started)/60000),id:FID+':'+S.started};
   try{await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});S.sent=true;save()}catch(e){}
 }
 async function loadBoard(){
@@ -349,16 +352,16 @@ async function loadBoard(){
   try{
     const r=await fetch(API+'?action=top&version='+encodeURIComponent(D.v));const rows=await r.json();
     if(!rows.length){el.innerHTML='<p class="small">No results yet.</p>';return}
-    el.innerHTML=`<table class="board"><thead><tr><th>#</th><th>Name</th><th class="n">Math (out of 30)</th></tr></thead><tbody>${rows.map((x,j)=>`<tr class="${x.name===S.name?'me':''}"><td>${j+1}</td><td>${esc(x.name)}</td><td class="n"><b>${x.math}</b></td></tr>`).join('')}</tbody></table>`;
+    el.innerHTML=`<table class="board"><thead><tr><th>#</th><th>Name</th><th class="n">Math</th><th class="n">CTPS</th><th class="n">Total</th></tr></thead><tbody>${rows.map((x,j)=>`<tr class="${x.name===S.name?'me':''}"><td>${j+1}</td><td>${esc(x.name)}</td><td class="n">${x.math}</td><td class="n">${x.ctps}</td><td class="n"><b>${x.total}</b></td></tr>`).join('')}</tbody></table>`;
   }catch(e){el.innerHTML='<p class="small">Could not load the leaderboard. Refresh the page.</p>'}
 }
 function showResults(){
   clearInterval(tick);show('sRes');
   if(!S.sent)submitResults().then(loadBoard);
   const sc=scores();
-  const rev=[0].map(i=>`<div class="secrev"><h3>${esc(secTitle(i))}: ${countRight(i)} / ${SEC(i).qs.length}</h3><div class="grid">${cellsHTML(i,(q,j)=>{const a=(S.ans[i]||{})[j];return !a?'skip':a===q.a?'right':'wrong'}).replace(/data-j/g,`data-i="${i}" data-j`)}</div></div>`).join('');
+  const rev=[0,1].map(i=>`<div class="secrev"><h3>${esc(secTitle(i))}: ${countRight(i)} / ${SEC(i).qs.length}</h3><div class="grid">${cellsHTML(i,(q,j)=>{const a=(S.ans[i]||{})[j];return !a?'skip':a===q.a?'right':'wrong'}).replace(/data-j/g,`data-i="${i}" data-j`)}</div></div>`).join('');
   $('sRes').innerHTML=`<div class="res"><p class="small">${esc(D.title)} · ${esc(S.name)}</p><h1 style="margin:0">Your score</h1>
-  <div class="big"><div class="tot">Mathematics<b>${sc.m}</b>out of 30 (${Math.round(sc.m/30*100)}%)</div></div>
+  <div class="big"><div class="tot">Total<b>${sc.total}</b>out of 60</div><div>Mathematics<b>${sc.m}</b>out of 30 (${Math.round(sc.m/30*100)}%)</div><div>Critical Thinking &amp; PS<b>${sc.c}</b>out of 30 (${Math.round(sc.c/30*100)}%)</div></div>
   <h2>Group leaderboard</h2><div id="board"><p class="small">Loading…</p></div>
   <h2 style="margin-top:28px">Review of answers</h2><p class="small">Green: correct, red: wrong, red outline: not answered. Click a number to see the question and its solution.</p>${rev}
   <p style="margin-top:30px"><button class="btn ghost" id="other">Enter another code</button></p></div>`;
