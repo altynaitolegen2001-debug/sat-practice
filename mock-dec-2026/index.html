@@ -176,6 +176,7 @@ main{flex:1;display:flex;min-height:0}
     <div class="clock"><b id="clock">32:00</b><button id="hideClock">Hide</button></div>
     <div class="tools">
       <button class="tool" id="calcBtn" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h4"/></svg>Calculator</button>
+      <button class="tool" id="restartBtn" title="Начать тест заново: это будет новая попытка"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12a8 8 0 1 0 2.3-5.7"/><path d="M4 4v5h5"/></svg>Начать сначала</button>
       <button class="tool" id="reloadBtn" title="Если что-то зависло или не грузится: ответы и таймер сохранятся"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg>Обновить</button>
       <button class="tool" id="refBtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20 12 4l8 16z"/><path d="M8 14h8"/></svg>Reference</button>
     </div>
@@ -308,7 +309,8 @@ $('fName').onsubmit=e=>{
   e.preventDefault();
   const nm=$('nm').value.trim().replace(/\s+/g,' ');
   if(nm.length<3||!/\s/.test(nm)){$('nmErr').textContent='Напиши имя и фамилию.';return}
-  S={name:nm,v:D.v,stage:0,ans:{},mark:{},elim:{},end:{},cur:{},route:{},started:Date.now()};
+  const AK='satmock:att:'+FID,att=(+localStorage.getItem(AK)||0)+1;localStorage.setItem(AK,att);
+  S={name:nm,v:D.v,stage:0,ans:{},mark:{},elim:{},end:{},cur:{},route:{},started:Date.now(),attempt:att};
   save();startStage();
 };
 
@@ -340,6 +342,8 @@ function startStage(){
   tick=setInterval(up,500);up();
 }
 $('brkSkip').onclick=()=>nextStage();
+function restart(){confirmBox('Начать сначала?',`Все ответы этой попытки удалятся, и тест начнётся с первого модуля. Учитель увидит, что это попытка ${(S&&S.attempt||1)+1}.`,'Начать сначала',()=>{clearInterval(tick);const nm=S&&S.name;localStorage.removeItem(KEY());S=null;$('nm').value=nm||'';$('nmErr').textContent='';$('testTitle').textContent='SAT Mock · '+D.title;show('sName');$('nm').focus()})}
+$('restartBtn').onclick=restart;
 $('reloadBtn').onclick=()=>confirmBox('Обновить страницу?','Используй, если что-то зависло или не загрузилось. Ответы и таймер сохранятся, тест продолжится с того же места. Таймер во время обновления не останавливается.','Обновить',()=>{if(S)save();location.reload()});
 function nextStage(){clearInterval(tick);S.stage++;save();startStage()}
 let modalLock=false;
@@ -476,7 +480,7 @@ function scores(onTime){
 const MODNAME={0:'R&W M1',1:'R&W M2',3:'Math M1',4:'Math M2'};
 function extList(why){return [0,1,3,4].filter(i=>S.ext&&S.ext[i]).map(i=>MODNAME[i]+(why&&typeof S.ext[i]==='string'?` (${S.ext[i]})`:''))}
 function routeNote(){
-  let t=`RW ${S.route.rw}, Math ${S.route.m}`;
+  let t=(S.attempt>1?`Попытка ${S.attempt} | `:'')+`RW ${S.route.rw}, Math ${S.route.m}`;
   const ex=extList();
   if(ex.length){const o=scores(true);t+=` | +${EXTRA_MIN} мин: ${extList(true).join(', ')} | Без доп. времени: ${o.total} (R&W ${o.rw}, Math ${o.m}; ${o.c.join('/')})`}
   return t;
@@ -485,7 +489,7 @@ async function submitResults(){
   if(S.sent||!API)return;
   const sc=scores();
   const det=[0,1,3,4].map(i=>modQs(i).map((q,j)=>(S.ans[i]||{})[j]||'-').join(',')).join(' | ');
-  const payload={action:'submit',name:S.name,version:D.v,rw:sc.rw,math:sc.m,total:sc.total,rwRaw:sc.rwRaw,mRaw:sc.mRaw,route:routeNote(),mods:sc.c.join('/'),answers:det,minutes:Math.round((Date.now()-S.started)/60000),id:FID+':'+S.started};
+  const payload={action:'submit',name:S.name,version:D.v,rw:sc.rw,math:sc.m,total:sc.total,rwRaw:sc.rwRaw,mRaw:sc.mRaw,route:routeNote(),mods:sc.c.join('/'),answers:det,minutes:Math.round((Date.now()-S.started)/60000),attempt:S.attempt||1,id:FID+':'+S.started};
   try{await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});S.sent=true;save()}catch(e){}
 }
 async function loadBoard(){
@@ -501,14 +505,16 @@ function showResults(){
   if(!S.sent)submitResults().then(loadBoard);
   const sc=scores();
   const rev=[0,1,3,4].map(i=>{const qs=modQs(i);const lvl=MODS[i].n===2?` (${S.route[MODS[i].sec]==='hard'?'harder':'easier'} module)`:'';return `<div class="secrev"><h3>${esc(MODS[i].title)}${lvl}: ${countRight(i)} / ${qs.length}</h3><div class="grid">${cellsHTML(i,(q,j)=>{const a=(S.ans[i]||{})[j];return !a?'skip':isRight(q,a)?'right':'wrong'}).replace(/data-j/g,`data-i="${i}" data-j`)}</div></div>`}).join('');
-  $('sRes').innerHTML=`<div class="res"><p class="small">${esc(D.title)} · ${esc(S.name)}</p><h1 style="margin:0">Your estimated score</h1>
+  $('sRes').innerHTML=`<div class="res"><p class="small">${esc(D.title)} · ${esc(S.name)}${S.attempt>1?` · попытка ${S.attempt}`:''}</p><h1 style="margin:0">Your estimated score</h1>
   <div class="big"><div class="tot">Total<b>${sc.total}</b>out of 1600</div><div>Reading &amp; Writing<b>${sc.rw}</b>${sc.rwRaw}/54 correct</div><div>Math<b>${sc.m}</b>${sc.mRaw}/44 correct</div></div>${extList().length?`<p class="small">С разрешения учителя было добавлено ${EXTRA_MIN} минут: ${extList().join(', ')}.</p>`:''}
   <p class="small">Балл примерный (±30–40). College Board не публикует точную таблицу перевода; мы используем средние данные SAT-калькуляторов с учётом того, какой второй модуль тебе выпал.</p>
   <h2>Рейтинг группы</h2><div id="board"><p class="small">Загружаю…</p></div>
+  <p><button class="btn ghost" id="resRestart">Начать сначала (новая попытка)</button></p>
   <h2 style="margin-top:28px">Разбор ответов</h2><p class="small">Зелёный: верно, красный: неверно, с красной рамкой: без ответа. Нажми на номер, чтобы посмотреть вопрос.</p>${rev}
   <p style="margin-top:30px"><button class="btn ghost" id="other">Ввести другой код</button></p></div>`;
   $('sRes').querySelectorAll('.cell').forEach(b=>b.onclick=()=>reviewQ(+b.dataset.i,+b.dataset.j));
   $('other').onclick=()=>{location.reload()};
+  $('resRestart').onclick=restart;
   if(S.sent)loadBoard();
 }
 function reviewQ(i,j){
