@@ -249,6 +249,7 @@ $('fCode').onsubmit=async e=>{
     sessionStorage.setItem('nuetmock:code',code);
     const old=localStorage.getItem(KEY());
     S=old?JSON.parse(old):null;
+    if(S&&S.v!==D.v)S=null;
     $('codeErr').textContent='';
     if(S&&S.name){resume()}else{$('testTitle').textContent=D.title;show('sName');$('nm').focus()}
   }catch(err){$('codeErr').textContent='Wrong code. Check it and try again.'}
