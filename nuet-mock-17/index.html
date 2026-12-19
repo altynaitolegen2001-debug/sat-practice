@@ -188,6 +188,7 @@ table.dt th{background:#eef2ff}
     <div class="legend"><span>▾ Current</span><span>⬚ Unanswered</span><span style="color:var(--flag)">⚑ For Review</span></div>
     <div class="grid" id="popGrid"></div>
     <button class="btn ghost go" id="toCheck">Go to Review Page</button>
+    <button class="btn ghost go rst" style="margin-top:8px">Start the test again</button>
   </div>
 </section>
 
@@ -198,6 +199,7 @@ table.dt th{background:#eef2ff}
     <p>Next section: <b style="font-size:inherit;display:inline">Critical Thinking &amp; Problem Solving</b>.</p>
     <p class="small">Rest as long as you need and press the button when you are ready.</p>
     <button class="btn" id="brkSkip">Start the section</button>
+    <p style="margin-top:18px"><button class="btn ghost rst">Start the test again</button></p>
   </div>
 </section>
 
@@ -264,7 +266,8 @@ $('fName').onsubmit=e=>{
   e.preventDefault();
   const nm=$('nm').value.trim().replace(/\s+/g,' ');
   if(nm.length<3||!/\s/.test(nm)){$('nmErr').textContent='Enter your first and last name.';return}
-  S={name:nm,v:D.v,stage:0,ans:{},mark:{},elim:{},end:{},cur:{},started:Date.now()};
+  const AK=KEY()+':att',att=(+localStorage.getItem(AK)||0)+1;localStorage.setItem(AK,att);
+  S={name:nm,attempt:att,v:D.v,stage:0,ans:{},mark:{},elim:{},end:{},cur:{},started:Date.now()};
   save();startStage();
 };
 function resume(){if(S.stage>=STAGES.length){showResults();return}startStage()}
@@ -287,7 +290,7 @@ function startStage0(){
   if(!S.end[S.stage]){S.end[S.stage]=Date.now();S.ans[i]={};S.mark[i]={};S.elim[i]={};S.cur[i]=0;save()}
   show('sTest');inCheck=false;
   $('modTitle').textContent=secTitle(i);
-  $('who').textContent=S.name;
+  $('who').textContent=S.name+((S.attempt||1)>1?' · Attempt '+S.attempt:'');
   render();
   updTimer();tick=setInterval(updTimer,1000);
 }
@@ -380,7 +383,7 @@ async function submitResults(){
   const late=i=>(S.late||{})[i]||{};
   const det=i=>SEC(i).qs.map((q,j)=>{const a=(S.ans[i]||{})[j];return a?(late(i)[j]?a.toLowerCase():a):'-'}).join('');
   const extra=[0,1].map(i=>{const x=(S.ext||{})[i];if(!x)return '';const st=S.end[STAGES.findIndex(m=>m.sec===i)],fin=(S.fin||{})[i]||Date.now(),over=Math.max(0,Math.round((fin-st)/60000)-SECMIN);const lq=Object.keys(late(i)).filter(j=>late(i)[j]).map(j=>+j+1).sort((a,b)=>a-b);const qs=SEC(i).qs,inT=qs.reduce((n,q,k)=>n+((x.snap||{})[k]===q.a?1:0),0),why=(x.why||[]).map(w=>(WHY.find(z=>z[0]===w)||[,,w])[2]).join(', ');return (i?'CTPS':'Math')+': в срок '+inT+'/'+qs.length+', с продлением '+countRight(i)+'/'+qs.length+', +'+over+' мин'+(why?', причина: '+why:'')+(lq.length?', после времени: '+lq.join(', '):', новых ответов нет')}).filter(Boolean).join('; ');
-  const payload={action:'submit',name:S.name,version:D.v,math:sc.m,ctps:sc.c,total:sc.total,mathAns:det(0),ctpsAns:det(1),minutes:Math.round((Date.now()-S.started)/60000),extra,id:FID+':'+S.started};
+  const payload={action:'submit',name:S.name,version:D.v,math:sc.m,ctps:sc.c,total:sc.total,mathAns:det(0),ctpsAns:det(1),minutes:Math.round((Date.now()-S.started)/60000),extra,attempt:S.attempt||1,id:FID+':'+S.started};
   try{await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});S.sent=true;save();const n=document.getElementById('sendNote');if(n)n.textContent=''}catch(e){const n=document.getElementById('sendNote');if(n)n.textContent='Your results have not been sent yet (no internet). Open this link again on this device when you are online: they will be sent automatically.'}
 }
 async function loadBoard(){
@@ -400,11 +403,21 @@ function showResults(){
   <div class="big"><div class="tot">Total<b>${sc.total}</b>out of 60</div><div>Mathematics<b>${sc.m}</b>out of 30 (${Math.round(sc.m/30*100)}%)</div><div>Critical Thinking &amp; PS<b>${sc.c}</b>out of 30 (${Math.round(sc.c/30*100)}%)</div></div>
   <h2>Group leaderboard</h2><div id="board"><p class="small">Loading…</p></div>
   <h2 style="margin-top:28px">Review of answers</h2><p class="small">Green: correct, red: wrong, red outline: not answered. Click a number to see the question and its solution.</p>${rev}
-  <p style="margin-top:30px"><button class="btn ghost" id="other">Enter another code</button></p></div>`;
+  <p style="margin-top:30px"><button class="btn ghost rst">Start the test again</button> <button class="btn ghost" id="other">Enter another code</button></p></div>`;
   $('sRes').querySelectorAll('.cell').forEach(b=>b.onclick=()=>reviewQ(+b.dataset.i,+b.dataset.j));
   $('other').onclick=()=>{sessionStorage.removeItem('nuetmock:code');location.reload()};
   if(S.sent)loadBoard();
+  bindRestart();
 }
+function bindRestart(){document.querySelectorAll('.rst').forEach(b=>b.onclick=restart)}
+function restart(){
+  const AK=KEY()+':att',cur=Math.max(+localStorage.getItem(AK)||0,(S&&S.attempt)||1);localStorage.setItem(AK,cur);const n=cur+1;
+  confirmBox('Start the test again?',`All your answers in this attempt will be deleted and the test will start from Section 1. Your teacher will see that this is attempt ${n}.`,'Start again',()=>{
+    clearInterval(tick);const nm=S&&S.name;localStorage.removeItem(KEY());S=null;inCheck=false;lastQ=null;$('pop').hidden=true;
+    if(nm)$('nm').value=nm;$('testTitle').textContent=D.title;show('sName');$('nm').focus();
+  });
+}
+bindRestart();
 function reviewQ(i,j){
   const q=SEC(i).qs[j],a=(S.ans[i]||{})[j];
   let h=`<h2>${esc(SEC(i).title)} · Question ${j+1}</h2><div class="stem">${q.h}</div><ul class="opts">${q.o.map((t,k)=>{const l=L[k];return `<li class="opt${l===q.a?' ok':l===a?' bad':''}"><button class="ch" tabindex="-1"><span class="l">${l}</span><span class="t">${t}</span></button></li>`}).join('')}</ul>`;
