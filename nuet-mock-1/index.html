@@ -172,7 +172,7 @@ table.dt th{background:#eef2ff}
 <section id="sTest" hidden style="flex:1;display:flex;flex-direction:column;min-height:0">
   <header class="top">
     <div><h1 id="modTitle">Section 1: Mathematics</h1></div>
-    <div></div>
+    <div><button class="btn ghost" id="reloadBtn" title="If the page looks empty or stuck, press this. Your answers are saved." style="min-height:34px;padding:4px 14px;font-size:14px">&#8635; Refresh</button></div>
     <div class="sp"></div>
   </header>
   <div id="body" style="flex:1;display:flex;min-height:0"></div>
@@ -287,6 +287,7 @@ function startStage0(){
   $('who').textContent=S.name;
   render();
 }
+$('reloadBtn').onclick=()=>{try{if(S)save()}catch(e){}location.reload()};
 $('brkSkip').onclick=()=>nextStage();
 function nextStage(){clearInterval(tick);S.stage++;save();startStage()}
 function finishSection(){clearInterval(tick);closeModal();$('pop').hidden=true;nextStage()}
