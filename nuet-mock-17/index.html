@@ -134,6 +134,7 @@ table.dt th{background:#eef2ff}
 .cell{border-color:#c7d2fe;color:var(--blue)}
 .big .tot{background:#eef2ff;border-color:#c7d2fe}
 .tmr{font-weight:700;font-variant-numeric:tabular-nums;font-size:17px;min-width:64px;text-align:center}.tmr.low{color:var(--red)}.tmr.over{color:var(--red);font-size:14px}
+.extbox{margin-top:16px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}.ck{display:flex;gap:8px;align-items:center;padding:3px 0;cursor:pointer}.ck input{width:18px;height:18px}
 </style>
 </head>
 <body>
@@ -298,11 +299,19 @@ function updTimer(){
   t.className='tmr'+(left<5*60000?' low':'');t.textContent=fmt(left/1000);
   if(left<=0&&$('modal').hidden)timeUp(i);
 }
+const WHY=[['net','The internet stopped working','интернет'],['page','The page froze or did not load','страница зависла'],['dev','My computer or phone had a problem','устройство'],['other','Other reason','другое']];
 function timeUp(i){
   $('pop').hidden=true;
-  openModal(`<h2>Time is up</h2><p>The ${SECMIN} minutes for this section are over.</p><p class="small">If something went wrong (for example, the internet or the page stopped working), you can continue. Your teacher will see that extra time was used and which answers were given after the time ended.</p><div class="row"><button class="btn ghost" id="extB">Continue (extra time)</button><button class="btn" id="subB">Submit section</button></div>`);
+  openModal(`<h2>Time is up</h2><p>The ${SECMIN} minutes for this section are over.</p><div class="row" style="justify-content:flex-start"><button class="btn" id="subB">Submit section</button></div>
+  <div class="extbox"><p style="margin:0 0 6px"><b>Something went wrong?</b> You can ask for extra time. Tick why:</p>
+  ${WHY.map(w=>`<label class="ck"><input type="checkbox" name="why" value="${w[0]}"> ${w[1]}</label>`).join('')}
+  <label class="ck" style="margin-top:8px"><input type="checkbox" id="tellT"> I will tell my teacher that I used extra time.</label>
+  <p class="small" style="margin:6px 0 10px">Your teacher will see your score within the time limit, your score with the extra time, how many extra minutes you used and your reason.</p>
+  <button class="btn ghost" id="extB" disabled>Continue (extra time)</button></div>`);
+  const box=$('modalBox'),upd=()=>{$('extB').disabled=!(box.querySelector('input[name=why]:checked')&&$('tellT').checked)};
+  box.querySelectorAll('input').forEach(c=>c.onchange=upd);
   $('subB').onclick=()=>{closeModal();finishSection()};
-  $('extB').onclick=()=>{S.ext=S.ext||{};S.ext[i]={at:Date.now()};save();closeModal();updTimer()};
+  $('extB').onclick=()=>{const why=[...box.querySelectorAll('input[name=why]:checked')].map(c=>c.value);S.ext=S.ext||{};S.ext[i]={at:Date.now(),why,snap:Object.assign({},S.ans[i]||{})};save();closeModal();updTimer()};
 }
 $('reloadBtn').onclick=()=>{try{if(S)save()}catch(e){}location.reload()};
 $('brkSkip').onclick=()=>nextStage();
@@ -370,7 +379,7 @@ async function submitResults(){
   const sc=scores();
   const late=i=>(S.late||{})[i]||{};
   const det=i=>SEC(i).qs.map((q,j)=>{const a=(S.ans[i]||{})[j];return a?(late(i)[j]?a.toLowerCase():a):'-'}).join('');
-  const extra=[0,1].map(i=>{const x=(S.ext||{})[i];if(!x)return '';const st=S.end[STAGES.findIndex(m=>m.sec===i)],fin=(S.fin||{})[i]||Date.now(),over=Math.max(0,Math.round((fin-st)/60000)-SECMIN);const lq=Object.keys(late(i)).filter(j=>late(i)[j]).map(j=>+j+1).sort((a,b)=>a-b);return (i?'CTPS':'Math')+': +'+over+' мин'+(lq.length?', после времени: '+lq.join(', '):', новых ответов нет')}).filter(Boolean).join('; ');
+  const extra=[0,1].map(i=>{const x=(S.ext||{})[i];if(!x)return '';const st=S.end[STAGES.findIndex(m=>m.sec===i)],fin=(S.fin||{})[i]||Date.now(),over=Math.max(0,Math.round((fin-st)/60000)-SECMIN);const lq=Object.keys(late(i)).filter(j=>late(i)[j]).map(j=>+j+1).sort((a,b)=>a-b);const qs=SEC(i).qs,inT=qs.reduce((n,q,k)=>n+((x.snap||{})[k]===q.a?1:0),0),why=(x.why||[]).map(w=>(WHY.find(z=>z[0]===w)||[,,w])[2]).join(', ');return (i?'CTPS':'Math')+': в срок '+inT+'/'+qs.length+', с продлением '+countRight(i)+'/'+qs.length+', +'+over+' мин'+(why?', причина: '+why:'')+(lq.length?', после времени: '+lq.join(', '):', новых ответов нет')}).filter(Boolean).join('; ');
   const payload={action:'submit',name:S.name,version:D.v,math:sc.m,ctps:sc.c,total:sc.total,mathAns:det(0),ctpsAns:det(1),minutes:Math.round((Date.now()-S.started)/60000),extra,id:FID+':'+S.started};
   try{await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});S.sent=true;save();const n=document.getElementById('sendNote');if(n)n.textContent=''}catch(e){const n=document.getElementById('sendNote');if(n)n.textContent='Your results have not been sent yet (no internet). Open this link again on this device when you are online: they will be sent automatically.'}
 }
