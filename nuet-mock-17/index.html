@@ -242,17 +242,17 @@ $('fCode').onsubmit=async e=>{
   $('codeBtn').disabled=true;$('codeErr').textContent='Checking…';
   try{
     const fid=(await sha(SALT+code)).slice(0,20);
-    const r=await fetch('data/'+fid+'.bin');
+    let r;try{r=await fetch('data/'+fid+'.bin',{cache:'no-cache'})}catch(e){throw 'net'}
     if(!r.ok)throw 0;
     D=await decrypt(await r.arrayBuffer(),code);
     FID=fid;
     sessionStorage.setItem('nuetmock:code',code);
     const old=localStorage.getItem(KEY());
     S=old?JSON.parse(old):null;
-    if(S&&S.v!==D.v)S=null;
+    if(S&&(S.v!==D.v||!S.ans||!S.cur||!S.end||STAGES.some(m=>m.sec!=null&&!D.sections[m.sec])))S=null;
     $('codeErr').textContent='';
     if(S&&S.name){resume()}else{$('testTitle').textContent=D.title;show('sName');$('nm').focus()}
-  }catch(err){$('codeErr').textContent='Wrong code. Check it and try again.'}
+  }catch(err){$('codeErr').textContent=(err==='net'||!navigator.onLine)?'No internet connection. Check it and try again.':'Wrong code. Check it and try again.'}
   $('codeBtn').disabled=false;
 };
 function show(id){for(const s of ['sCode','sName','sTest','sBreak','sRes'])$(s).hidden=s!==id}
@@ -267,6 +267,13 @@ $('fName').onsubmit=e=>{
 function resume(){if(S.stage>=STAGES.length){showResults();return}startStage()}
 
 function startStage(){
+  try{startStage0()}catch(e){
+    console.error(e);clearInterval(tick);try{localStorage.removeItem(KEY())}catch(_){}
+    sessionStorage.removeItem('nuetmock:code');S=null;show('sCode');
+    $('codeErr').textContent='Your saved progress could not be opened, so it was reset. Enter the code again to start.';
+  }
+}
+function startStage0(){
   clearInterval(tick);
   const M=STAGES[S.stage];
   if(!M){showResults();return}
@@ -345,7 +352,7 @@ async function submitResults(){
   const sc=scores();
   const det=i=>SEC(i).qs.map((q,j)=>(S.ans[i]||{})[j]||'-').join('');
   const payload={action:'submit',name:S.name,version:D.v,math:sc.m,ctps:sc.c,total:sc.total,mathAns:det(0),ctpsAns:det(1),minutes:Math.round((Date.now()-S.started)/60000),id:FID+':'+S.started};
-  try{await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});S.sent=true;save()}catch(e){}
+  try{await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});S.sent=true;save();const n=document.getElementById('sendNote');if(n)n.textContent=''}catch(e){const n=document.getElementById('sendNote');if(n)n.textContent='Your results have not been sent yet (no internet). Open this link again on this device when you are online: they will be sent automatically.'}
 }
 async function loadBoard(){
   const el=$('board');if(!API){el.innerHTML='<p class="small">The leaderboard is not available yet.</p>';return}
@@ -360,7 +367,7 @@ function showResults(){
   if(!S.sent)submitResults().then(loadBoard);
   const sc=scores();
   const rev=[0,1].map(i=>`<div class="secrev"><h3>${esc(secTitle(i))}: ${countRight(i)} / ${SEC(i).qs.length}</h3><div class="grid">${cellsHTML(i,(q,j)=>{const a=(S.ans[i]||{})[j];return !a?'skip':a===q.a?'right':'wrong'}).replace(/data-j/g,`data-i="${i}" data-j`)}</div></div>`).join('');
-  $('sRes').innerHTML=`<div class="res"><p class="small">${esc(D.title)} · ${esc(S.name)}</p><h1 style="margin:0">Your score</h1>
+  $('sRes').innerHTML=`<div class="res"><p class="small">${esc(D.title)} · ${esc(S.name)}</p><h1 style="margin:0">Your score</h1><p class="small" id="sendNote" style="color:var(--red)"></p>
   <div class="big"><div class="tot">Total<b>${sc.total}</b>out of 60</div><div>Mathematics<b>${sc.m}</b>out of 30 (${Math.round(sc.m/30*100)}%)</div><div>Critical Thinking &amp; PS<b>${sc.c}</b>out of 30 (${Math.round(sc.c/30*100)}%)</div></div>
   <h2>Group leaderboard</h2><div id="board"><p class="small">Loading…</p></div>
   <h2 style="margin-top:28px">Review of answers</h2><p class="small">Green: correct, red: wrong, red outline: not answered. Click a number to see the question and its solution.</p>${rev}
