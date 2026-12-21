@@ -524,9 +524,15 @@ function reviewQ(i,j){
   else{h+=q.img.map(s=>`<img class="qimg" src="${s}" alt="">`).join('');
     const corr=q.t==='spr'?q.a.join(' or '):q.a;
     h+=`<div class="ansline">Your answer: <b>${a?esc(a):'—'}</b> ${isRight(q,a)?'✅':'❌'}<br>Correct answer: <b>${esc(corr)}</b></div>`}
-  h+=`<div class="row"><button class="btn" data-close>Close</button></div>`;
-  openModal(h);fitImgs($('modalBox'));
+  const seq=[];[0,1,3,4].forEach(m=>modQs(m).forEach((_,k)=>seq.push([m,k])));
+  const pos=seq.findIndex(([m,k])=>m===i&&k===j),prev=seq[pos-1],next=seq[pos+1];
+  h+=`<div class="row" style="justify-content:space-between;position:sticky;bottom:-1px;background:#fff;padding:10px 0;margin-bottom:-4px;border-top:1px solid #e5e7eb"><button class="btn ghost" id="rvPrev" ${prev?'':'disabled'}>← Back</button><span class="small">${pos+1} / ${seq.length}</span><button class="btn ghost" data-close>Close</button><button class="btn" id="rvNext" ${next?'':'disabled'}>Next →</button></div>`;
+  openModal(h);fitImgs($('modalBox'));$('modalBox').scrollTop=0;
+  if(prev)$('rvPrev').onclick=()=>reviewQ(...prev);
+  if(next)$('rvNext').onclick=()=>reviewQ(...next);
+  window.__rv={prev,next};
 }
+document.addEventListener('keydown',e=>{if($('modal').hidden||!window.__rv||!$('rvNext'))return;if(e.key==='ArrowRight'&&__rv.next)reviewQ(...__rv.next);if(e.key==='ArrowLeft'&&__rv.prev)reviewQ(...__rv.prev)});
 
 // prefill name from Thinkific (?name={{first_name}} {{last_name}})
 (()=>{const n=new URLSearchParams(location.search).get('name');if(n&&!n.includes('{{')&&n.trim())$('nm').value=n.trim()})();
