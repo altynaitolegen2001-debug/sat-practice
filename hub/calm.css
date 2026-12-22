@@ -29,6 +29,7 @@
 @ .bl-cards>div:nth-child(4n+2),@ .bl-cards>div:nth-child(4n+3),@ .bl-cards>div:nth-child(4n){border-color:#cfd9ee;box-shadow:none}
 @ .bl-cards h3{font-size:20px!important;font-weight:600!important}
 @ .bl-cards{gap:28px 40px}
+@ .curriculum__container{border:0!important;box-shadow:none!important;padding:0!important}
 @ .curriculum__metadata{color:#5b6684!important}
 @ .curriculum__expand-all{color:#1d4ed8!important}
 @ .curriculum__list-item{background:#fff!important;border-color:#dfe5f2!important;border-radius:10px!important}
