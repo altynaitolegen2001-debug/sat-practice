@@ -50,3 +50,7 @@
 @ .course-player__left-drawer .progress-ring__checkmark,@ .course-player__left-drawer .progress-ring__checkmark i{color:#fff!important}
 @ .course-player__left-drawer .content-item__progress--completed .content-item__progress-icon,@ .course-player__left-drawer .content-item__progress--complete .content-item__progress-icon{color:#2f9e54!important}
 @ .course-player__quiz__percent{color:#2b7f45!important}
+@ .course-player__left-drawer .progress-ring__checkmark{background:#2f9e54!important}
+@ .course-player__left-drawer .progress-ring__checkmark i::before,@ .course-player__left-drawer .toga-icon-checkmark.course-player__content-item__progress-icon::before{color:#fff!important}
+@ .course-player__left-drawer .toga-icon-checkmark.course-player__content-item__progress-icon{color:#2f9e54!important;background:none!important}
+@ .course-player__left-drawer .toga-icon-checkmark.course-player__content-item__progress-icon::after{background:#2f9e54!important}
