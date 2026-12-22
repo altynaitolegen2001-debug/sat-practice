@@ -1,0 +1,222 @@
+{
+ "results": [
+  [
+   "Shamsiyar: IELTS 8.5",
+   "Shamsiyar reached an overall IELTS band of 8.5 with steady practice and guidance from our teachers."
+  ],
+  [
+   "Nurdaulet: NUET 227",
+   "Nurdaulet scored 227 on the NUET with a clear plan and a lot of focused practice."
+  ],
+  [
+   "Yerkezhan: SAT 1540",
+   "Yerkezhan scored 1540 on the SAT with our lessons, mentoring and regular practice."
+  ]
+ ],
+ "team": [
+  "Learn with the Brilliant team",
+  "We are a team of NUET and SAT experts at Brilliant Education Centre. We break each exam into clear topics, teach them step by step and give you plenty of practice, so you always know what to work on next."
+ ],
+ "courses": {
+  "3152412": {
+   "slug": "master-math-for-nuet",
+   "cover": "nu-3152412-nuet-math.jpg",
+   "h1": "NUET Math, topic by topic",
+   "sub": "The maths you need for the NUET, from number basics to circle theorems and vectors. Learn each topic on video, then train on quizzes that get harder step by step.",
+   "about": [
+    [
+     "Video lessons",
+     "More than 60 videos explain the theory and show how to solve typical questions."
+    ],
+    [
+     "Quizzes by level",
+     "Over 180 quizzes with 3,400 questions. Many topics start at Level A and build up to Level C."
+    ],
+    [
+     "Worksheets to download",
+     "PDF worksheets and assignments for extra practice, many of them with explanations."
+    ],
+    [
+     "Past papers",
+     "NSAA, ENGAA and ESAT practice for when you are ready for harder exam questions."
+    ]
+   ],
+   "cta": [
+    "Ready to start NUET Math?",
+    "Open the first topic, watch the video and take your first quiz today."
+   ]
+  },
+  "3616644": {
+   "slug": "sat-mock-tests",
+   "cover": "3616644-sat-mock-tests.jpg"
+  },
+  "3315173": {
+   "slug": "sat-math-course",
+   "cover": "3315173-sat-math.jpg",
+   "h1": "SAT Math, from basics to test day",
+   "sub": "Algebra, functions, geometry, statistics and word problems for the Digital SAT. Learn each topic on video, then practise until it feels easy.",
+   "about": [
+    [
+     "Video lessons",
+     "65 videos cover the main SAT Math topics, one step at a time."
+    ],
+    [
+     "Quizzes by level",
+     "Over 330 quizzes with 6,000 questions. Many topics have three levels, so you can start easy and work up."
+    ],
+    [
+     "Desmos skills",
+     "Learn to solve equations and inequalities faster with the graphing calculator you get on the test."
+    ],
+    [
+     "Help with maths English",
+     "A glossary of number words in English, Kazakh and Russian gets you ready to read the questions."
+    ]
+   ],
+   "cta": [
+    "Ready to start SAT Math?",
+    "Open the first topic, watch the video and take your first quiz today."
+   ]
+  },
+  "3304497": {
+   "slug": "master-the-sat",
+   "cover": "3304497-sat-verbal.jpg",
+   "h1": "SAT Reading and Writing, step by step",
+   "sub": "Grammar rules, vocabulary and reading skills for the Digital SAT, in one clear order.",
+   "about": [
+    [
+     "Grammar",
+     "Clauses, punctuation, transitions, modifiers, pronouns and verb agreement, with a grammar cheat sheet in English, Kazakh and Russian."
+    ],
+    [
+     "Vocabulary",
+     "Eight weeks of word sets, each with its own quiz."
+    ],
+    [
+     "Reading",
+     "Words in context, main idea, claims, quantitative evidence, poetry and cross-text connections."
+    ],
+    [
+     "Practice",
+     "Over 130 quizzes with 2,500 questions, including hard sets for Reading and for Writing."
+    ]
+   ],
+   "cta": [
+    "Ready to start SAT Verbal?",
+    "Begin with the intro, learn your first word set and take the quiz."
+   ]
+  },
+  "3141616": {
+   "slug": "sat-quiz-1",
+   "cover": "3141616-sat-daily-quiz.jpg",
+   "h1": "A little SAT practice every day",
+   "sub": "A month of short daily practice for the SAT. Read one text, learn one set of words and take a quick quiz.",
+   "about": [
+    [
+     "Read",
+     "Articles and speeches about science, history and people, from the Milky Way's neighbour to Kennedy's moon speech."
+    ],
+    [
+     "Learn new words",
+     "A vocabulary set goes with almost every day's reading."
+    ],
+    [
+     "Check yourself",
+     "35 short quizzes with almost 500 questions show what you remember."
+    ],
+    [
+     "Keep the habit",
+     "Chapters are small and go day by day, so it is easy to fit one in after school."
+    ]
+   ],
+   "cta": [
+    "Ready for day one?",
+    "Open Week 1, read the first text and try the quiz."
+   ]
+  },
+  "3303002": {
+   "slug": "daily-challenges-nuet-june",
+   "cover": "nu-3303002-nuet-daily-challenges.jpg",
+   "h1": "Daily Challenges for the NUET",
+   "sub": "Fresh maths and critical thinking practice in two-day blocks. Short quizzes with a set time help you build speed before the exam.",
+   "about": [
+    [
+     "Two-day blocks",
+     "Open the chapter with today's date and do the quizzes inside."
+    ],
+    [
+     "Maths",
+     "Topic quizzes and mock test parts, 15 questions at a time."
+    ],
+    [
+     "Critical thinking",
+     "Questions from TSA, BMAT and IMAT papers, plus mock test parts."
+    ],
+    [
+     "Brilliant League",
+     "Pass a quiz with 70% or more to earn points, then find your place in the rating in the first chapter."
+    ]
+   ],
+   "cta": [
+    "Ready for today's challenge?",
+    "Open today's chapter, pass a quiz and earn points in the Brilliant League."
+   ]
+  },
+  "3152042": {
+   "slug": "nazarbayev-university-entrance-test-course",
+   "cover": "nu-3152042-nuet-critical-thinking.jpg",
+   "h1": "NUET Critical Thinking and Problem Solving",
+   "sub": "Learn to read arguments, spot weak logic and solve puzzles under time pressure. Every question type gets its own chapter.",
+   "about": [
+    [
+     "Critical thinking",
+     "Main conclusion, assumptions, flaws, strengthening and weakening, parallel reasoning and applying principles."
+    ],
+    [
+     "Problem solving",
+     "24 chapters, from relevant data and spatial reasoning to timetables, charts and counting."
+    ],
+    [
+     "Videos and quizzes",
+     "Over 50 videos and almost 100 quizzes with 1,400 questions."
+    ],
+    [
+     "Full practice tests",
+     "18 mock tests, an online NUET mock and practice from TSA, BMAT and IMAT papers."
+    ]
+   ],
+   "cta": [
+    "Ready to train your thinking?",
+    "Start with the Pre-NUET chapter, then take the question types one by one."
+   ]
+  },
+  "3090471": {
+   "slug": "new-course-2",
+   "cover": "nu-3090471-math-booster.jpg",
+   "h1": "Math Booster for SAT and NUET",
+   "sub": "Rebuild your maths basics before the main courses. Start with whole numbers and fractions, then move up to functions and geometry.",
+   "about": [
+    [
+     "Short video lessons",
+     "80 videos, each on one small skill."
+    ],
+    [
+     "Practice after each step",
+     "Over 140 quizzes with 3,300 questions show what you already know and what to repeat."
+    ],
+    [
+     "Assignments and worksheets",
+     "Extra tasks to do on paper, many of them with answers."
+    ],
+    [
+     "A clear order",
+     "25 chapters, from adding in columns to equations, angles, area and volume."
+    ]
+   ],
+   "cta": [
+    "Build a strong base first",
+    "Start with chapter one and move on when you feel ready."
+   ]
+  }
+ }
+}

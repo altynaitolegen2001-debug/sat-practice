@@ -62,7 +62,7 @@
 @ .curriculum__chapter--button{padding:4px 0 4px 16px!important;flex:1 1 0!important;min-width:0;width:auto!important;text-align:left!important}
 @ .curriculum__chapter *{color:#f3f6ff!important}
 @ .curriculum__chapter-title{font-size:17px!important;font-weight:600!important}
-@ .curriculum__chapter-number{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 36px;width:36px!important;height:36px!important;border-radius:10px!important;background:linear-gradient(135deg,#1c4fe0,#7a45e6)!important;border:0!important;font-weight:700!important;font-size:15px!important;align-self:center!important;margin:0!important;top:0!important;padding:0!important;line-height:1!important}
+@ .curriculum__chapter-number{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 36px;width:36px!important;height:36px!important;border-radius:10px!important;background:linear-gradient(135deg,#1c4fe0,#7a45e6)!important;border:0!important;font-weight:700!important;font-size:15px!important;align-self:center!important;margin:0!important;position:static!important;padding:0!important;line-height:1!important}
 @ .curriculum__lesson{border-color:#24356f!important;background:transparent!important}
 @ .curriculum__lesson *{color:#cfd8f5!important}
 @[data-bl-short] .curriculum__list-item:nth-child(n+11){display:none!important}
