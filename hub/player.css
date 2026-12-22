@@ -43,3 +43,6 @@
 @ .course-progress__school-name :is(i,a,a *,svg){color:#1d4ed8!important}
 @ .course-player__chapter-item__container{border-bottom-color:#e6ebf5!important}
 @ .bl-hw{position:relative;overflow:hidden}
+@ :is(button,a,input).brand-color__background:not(.course-player__top-bar__menu-toggle),@ :is(button,a).brand-color__background:not(.course-player__top-bar__menu-toggle) *{color:#fff!important}
+@ :is(button,a).brand-color__background:not(.course-player__top-bar__menu-toggle){background:#1d4ed8!important;border-radius:10px!important;font-family:Outfit,system-ui,sans-serif!important}
+@ :is(button,a).brand-color__background:not(.course-player__top-bar__menu-toggle):hover{background:#173fb0!important}
