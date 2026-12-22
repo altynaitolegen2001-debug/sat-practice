@@ -1,0 +1,47 @@
+<script>
+/* Brilliant League look for the learner hub. Runs only on /hub pages. To go back: delete this script. */
+(function(){
+var H=document.documentElement,C='--chalk-color-',path='',sheets=0;
+/* Astana skyline with the Nazarbayev University dome */
+var SKY='data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20642%20200%22%20fill=%22%23fff%22%3E%3Cpath%20d=%22M0%20150h26V200h-26z%20M30%20128h20V200h-20z%20M54%20142h30V200h-30z%20M196%20120h22V200h-22z%20M222%2096h18V200h-18z%20M244%20132h28V200h-28z%20M276%20112h20V200h-20z%20M88%20200Q128%20176%20150%2092L153%2078L155%2092Q164%20160%20190%20200z%20M318%20200L330%20120L322%2088H327L335%20118L343%2088H348L340%20120L352%20200z%20M468.5%2040h3V62h-3z%20M418%20106A52%2046%200%200%201%20522%20106z%20M396%20110h148v12h-148z%20M390%20190h160v10h-160z%20M400.0%20126h7.2V188h-7.2z%20M416.6%20126h7.2V188h-7.2z%20M433.2%20126h7.2V188h-7.2z%20M449.8%20126h7.2V188h-7.2z%20M466.4%20126h7.2V188h-7.2z%20M483.0%20126h7.2V188h-7.2z%20M499.6%20126h7.2V188h-7.2z%20M516.2%20126h7.2V188h-7.2z%20M532.8%20126h7.2V188h-7.2z%20M409.0%20130h5.4V160h-5.4z%20M425.6%20130h5.4V160h-5.4z%20M442.2%20130h5.4V160h-5.4z%20M458.8%20130h5.4V160h-5.4z%20M475.4%20130h5.4V160h-5.4z%20M492.0%20130h5.4V160h-5.4z%20M508.6%20130h5.4V160h-5.4z%20M525.2%20130h5.4V160h-5.4z%20M566%20140h24V200h-24z%20M594%20118h18V200h-18z%20M616%20150h26V200h-26z%22/%3E%3Ccircle%20cx=%22335%22%20cy=%2276%22%20r=%2217%22/%3E%3C/svg%3E';
+var T={};
+T[C+'onLight-']='surface-primary:#0c1840;surface-secondary:#0b1845;surface-active:#1a2f73;surface-themed:#07102f;text-primary:#f3f6ff;text-secondary:#cfd8f5;text-tertiary:#a9b5dc;text-link:#7cc8ff;border-subtle:#24356f;border-emphasis:#5f7fd6;border-active:#46c3f2;border-actionPrimarySourceFallback:#4d8dff;icon-primary:#f3f6ff;icon-secondary:#a9b5dc;overlay:#050b24cc;divider-emphasis:#4668c4;divider-muted:#24356f;skeleton-emphasis:#ffffff1f;skeleton-muted:#ffffff14;hover-darkBg:#ffffff26;hover-lightBg:#4d8dff26;pressed-darkBg:#ffffff33;pressed-lightBg:#4d8dff40;disabled-flat:#13204f;disabled-muted:#7f8dba';
+T[C+'onDark-']='surface-primary:#101f55;surface-secondary:#07102f;surface-active:#1a2f73;surface-themed:#07102f';
+T[C+'action-primary-']='lightest:#12235c;light:#1c4fe0;base:#2161e8;source:#2161e8;dark:#8db8ff;darkest:#fff';
+T[C+'onAction-primary-']='lightest:#fff;light:#fff;base:#fff;source:#fff;dark:#050b24;darkest:#050b24';
+T[C+'action-neutral-']='lightest:#0b1845;light:#1a2f73;dark:#cfd8f5;darkest:#101f55';
+T[C+'themeable-color-']='activeBar:#4d8dff;activeForeground:#8db8ff;activeHighlight:#1c4fe0;borderActive:#46c3f2;borderEmphasis:#5f7fd6;borderSubtle:#24356f;disabledMuted:#7f8dba;dividerEmphasis:#4668c4;dividerMuted:#24356f;hover:#4d8dff26;iconPrimary:#f3f6ff;iconSecondary:#a9b5dc;notificationBadge:#f0559f;pressed:#4d8dff40;surfacePrimary:#0c1840;textLink:#7cc8ff;textPrimary:#f3f6ff;textSecondary:#cfd8f5;textTertiary:#a9b5dc';
+T['--chalk-radius-']='surfaceSm:12px;surfaceMd:14px;surfaceLg:16px;button:12px;inputSingleLine:12px';
+var tok='';for(var k in T)tok+=T[k].split(';').map(function(x){return k+x+'!important;'}).join('');
+var css='@,@ *{'+tok+'font-family:Outfit,system-ui,sans-serif!important}'+
+'@{color-scheme:dark;background:#050b24!important}@ body{background:#050b24!important;color:#f3f6ff!important}@ #hub-main-layout{color:#f3f6ff}@ #hub-main-layout div:has(h1){background-color:#050b24!important}'+
+'@ h1{font-weight:800!important}@ h2,@ h3{font-weight:600!important}'+
+'@ [data-qa^=layout-area]>div>div{background:linear-gradient(160deg,#101f55,#0a1438)!important;border:1px solid #3c6de0!important;border-radius:16px!important;box-shadow:0 0 26px #2d6bff33!important}'+
+'@ [data-qa=layout-area-side]>div>div{border-color:#6a3fd0!important;box-shadow:0 0 22px #9a5cff33!important}'+
+'@ a[data-qa^=hub-nav-][aria-current] *{color:#fff!important}'+
+'@[data-bl=home] #hub-main-layout h1{box-sizing:border-box;position:relative;width:100%;min-height:200px;display:flex;align-items:center;padding:28px 210px 28px 30px!important;font-size:clamp(28px,4vw,44px)!important;line-height:1.1!important;color:#fff!important;border:1px solid #3c6de0;border-radius:16px;box-shadow:0 0 26px #2d6bff33;background:radial-gradient(circle at 12% 22%,#fff 0 1px,transparent 2px),radial-gradient(circle at 46% 14%,#fff 0 1px,transparent 2px),radial-gradient(circle at 63% 38%,#cfe0ff 0 1.5px,transparent 2.5px),radial-gradient(circle at 34% 78%,#cfe0ff 0 1px,transparent 2px),radial-gradient(circle at 96% 16%,#fff 0 1.5px,transparent 2.5px),radial-gradient(circle at 88% 50%,#f0559f55,transparent 24%),radial-gradient(circle at 70% 115%,#9a5cff88,transparent 42%),linear-gradient(120deg,#0b1a55,#1c4fe0 75%,#2d7bff)!important}'+
+'@[data-bl=home] #hub-main-layout h1::after{content:"";position:absolute;right:36px;top:50%;width:150px;height:150px;transform:translateY(-50%);background:var(--bl-logo) center/contain no-repeat;filter:drop-shadow(0 0 14px #ffffff55)}'+
+'@[data-bl=home] #hub-main-layout h1::before{content:"";position:absolute;right:200px;bottom:0;width:560px;max-width:52%;height:175px;opacity:.2;background:url("'+SKY+'") right bottom/contain no-repeat;pointer-events:none}'+
+'@media(min-width:901px){@ nav[aria-label="Main navigation"]{width:200px!important}@ nav[aria-label="Main navigation"] ul{width:100%!important;align-items:stretch!important;gap:6px!important;padding:14px!important;box-sizing:border-box}@ nav[aria-label="Main navigation"] li{width:100%!important}'+
+'@ a[data-qa^=hub-nav-]{display:flex!important;flex-direction:row!important;justify-content:flex-start!important;align-items:center!important;gap:10px!important;width:100%!important;min-height:44px;padding:0 10px!important;box-sizing:border-box;border-radius:12px!important}@ a[data-qa^=hub-nav-] span[id]{font-size:16px!important;font-weight:500}@ a[data-qa^=hub-nav-]>span:first-child,@ a[data-qa^=hub-nav-]>span:first-child *{background-color:transparent!important}@ a[data-qa^=hub-nav-]:hover{background:#12235c!important}@ a[data-qa^=hub-nav-][aria-current]{background:linear-gradient(90deg,#1c4fe0,#2d7bff)!important;box-shadow:0 0 18px #2d6bff66}}'+
+'@media(max-width:600px){@[data-bl=home] #hub-main-layout h1{min-height:130px;padding:20px 116px 20px 20px!important}@[data-bl=home] #hub-main-layout h1::after{width:84px;height:84px;right:18px}@[data-bl=home] #hub-main-layout h1::before{right:0;max-width:100%;width:100%;height:90px;opacity:.15}}';
+css=css.replace(/@(?!media)/g,'html[data-bl]');
+/* Thinkific's own fixed light colors -> dark ones */
+var BG={'rgb(255, 255, 255)':'#050b24','rgb(246, 248, 251)':'#13204f','rgb(238, 240, 245)':'#1a2f73'},FG={'rgb(18, 21, 26)':'#f3f6ff','rgb(40, 45, 55)':'#f3f6ff','rgb(56, 63, 77)':'#cfd8f5','rgb(102, 110, 125)':'#a9b5dc'};
+function walk(rules){var o='';for(var i=0;i<rules.length;i++){var r=rules[i];
+if(r.selectorText){var b=BG[r.style.backgroundColor],f=FG[r.style.color];if(b||f)o+=r.selectorText.split(',').map(function(s){return 'html[data-bl] body '+s.trim()}).join(',')+'{'+(b?'background-color:'+b+'!important;':'')+(f?'color:'+f+'!important':'')+'}'}
+else if(r.media&&r.cssRules){var m=walk(r.cssRules);if(m)o+='@media '+r.media.mediaText+'{'+m+'}'}
+else if(r.cssRules)o+=walk(r.cssRules)}return o}
+function el(id,tag){var e=document.getElementById(id);if(!e){e=document.createElement(tag);e.id=id;document.head.appendChild(e)}return e}
+function run(){
+var p=location.pathname,on=/^\/hub(\/|$)/.test(p);
+if(!on){if(path){H.removeAttribute('data-bl');path=''}return}
+var v=/^\/hub\/?$/.test(p)?'home':'on';if(H.getAttribute('data-bl')!==v)H.setAttribute('data-bl',v);path=p;
+if(!document.getElementById('bl-font')){var l=el('bl-font','link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap'}
+if(!document.getElementById('bl-css'))el('bl-css','style').textContent=css;
+var g=document.querySelector('[data-qa=hub-logo]');if(g&&g.src&&H.getAttribute('data-bl-logo')!==g.src){H.setAttribute('data-bl-logo',g.src);H.style.setProperty('--bl-logo','url("'+g.src+'")')}
+var n=document.styleSheets.length;if(n!==sheets||!document.getElementById('bl-fix')){var out='';for(var i=0;i<n;i++){var s=document.styleSheets[i];if(s.ownerNode&&/^bl-/.test(s.ownerNode.id))continue;try{out+=walk(s.cssRules)}catch(e){}}el('bl-fix','style').textContent=out;sheets=document.styleSheets.length}
+}
+run();setInterval(run,300);
+})();
+</script>
