@@ -1,0 +1,35 @@
+@ body,@ .course-player__container,@ .course-player__content,@ .course-player__left-drawer,@ .course-player__course-navigation{background:#050b24!important}
+@ .course-player__left-drawer,@ .course-player__left-drawer *:not(i):not(svg):not(svg *),@ .course-player__content-header *:not(i),@ .course-player__top-bar *:not(i){font-family:Outfit,system-ui,sans-serif!important}
+@ .course-player__left-drawer{color:#f3f6ff!important;scrollbar-color:#35509f #050b24}
+@ .course-player__left-drawer .surface__container{background:transparent!important;box-shadow:none!important;border:0!important}
+@ .course-progress__container>.surface__container{background:linear-gradient(160deg,#101f55,#0a1438)!important;border:1px solid #3c6de0!important;border-radius:16px!important;box-shadow:0 0 24px #2d6bff33!important;overflow:hidden}
+@ .course-player__left-drawer :is(h1,h2,h3,h4,p,span,a,button,label,li,div){color:#e6edff}
+@ .course-player__top-bar,@ .course-progress__school-name{background:linear-gradient(110deg,#0b1a55,#1c4fe0 70%,#7a45e6)!important}
+@ .course-player__top-bar__menu-toggle__bar{background:#fff!important}
+@ .top-bar__dashboard-link,@ .top-bar__dashboard-link *{background-color:transparent!important;color:#fff!important}
+@ .course-player__left-drawer .progress-bar,@ .course-player__left-drawer [class*=progress-bar__container]{background:#24356f!important}
+@ .progress-ring__ring{background:#5f7fd6!important}
+@ .progress-ring__ring::after,@ .progress-ring__ring::before{background-color:#0c1840!important}
+@ .brand-color__background{background-color:#2d7bff!important}
+@ .progress-ring--fill{background:#2fd992!important}
+@ .course-player__chapters-item{background:#0c1840!important;border:1px solid #24356f!important;border-radius:14px!important;margin:0 0 8px!important;overflow:hidden}
+@ .course-player__chapter-item__header{background:transparent!important;border:0!important}
+@ .course-player__chapter-item__header:hover{background:#12235c!important}
+@ .course-player__chapter-item__completion{color:#a9b5dc!important}
+@ .course-player__left-drawer .ui-accordion-content{background:#081133!important;border:0!important}
+@ .course-player__left-drawer .ui-accordion-content li,@ .course-player__left-drawer .ui-accordion-content a{background:transparent!important;border-color:#1b2c66!important}
+@ .course-player__left-drawer .ui-accordion-content a:hover{background:#12235c!important}
+@ .course-player__left-drawer .ui-accordion-content :is(a.active,a.selected,[aria-current],.active>a,[class*="--selected"],[class*="--active"]){background:linear-gradient(90deg,#1c4fe0,#2d7bff)!important;color:#fff!important}
+@ .course-player__user-search :is(.ember-basic-dropdown-trigger,.ember-power-select-trigger){background:#0c1840!important;border:1px solid #35509f!important;border-radius:12px!important;color:#e6edff!important}
+@ .course-player__lesson{background:#050b24!important}
+@ .course-player__lesson>.surface__container{border-radius:18px!important;overflow:hidden;border:1px solid #3c6de0!important;box-shadow:0 0 30px #2d6bff40!important}
+@ .course-player__content-header{background:linear-gradient(110deg,#0b1a55,#1c4fe0 85%,#5b46e6)!important;border:0!important}
+@ .course-player__content-header :is(h1,h2,h3,button,i,span){color:#fff!important}
+@ .course-player__content-header__title{font-weight:700!important}
+@ #main-content [class*="_button--default_"],@ #main-content [class*="_button--primary_"]{background:linear-gradient(90deg,#1c4fe0,#2d7bff)!important;border:0!important;border-radius:12px!important;color:#fff!important;font-family:Outfit,system-ui,sans-serif!important}
+@ #main-content [class*="_button--default_"][disabled],@ #main-content [class*="_button--primary_"][disabled]{opacity:.5}
+@ .course-player__interactive-checkbox{border-radius:12px!important;overflow:hidden}
+@ .course-player__footer,@ [class*="_content-footer"],@ footer[class*="lesson-navigation"]{background:#0a1438!important;border:0!important}
+@ .course-player__right-drawer{background:#050b24!important}
+@ .bl-hero{display:block;width:100%;aspect-ratio:1520/840;object-fit:cover;margin:0 0 4px}
+@ .bl-tag{margin:0 16px 16px;font:500 15px/1.4 Outfit,sans-serif!important;color:#b9c7f2!important}

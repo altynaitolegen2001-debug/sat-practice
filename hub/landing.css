@@ -61,7 +61,7 @@
 @ .curriculum__chapter{padding:14px 18px!important;margin:0!important;border:0!important;background:transparent!important;align-items:center}
 @ .curriculum__chapter--button{padding:4px 0 4px 16px!important;flex:1 1 0!important;min-width:0;width:auto!important;text-align:left!important}
 @ .curriculum__chapter *{color:#f3f6ff!important}
-@ .curriculum__chapter-title{font-size:17px!important;font-weight:600!important}
+@ .curriculum__chapter-title{margin-left:0!important;padding-left:0!important;font-size:17px!important;font-weight:600!important}
 @ .curriculum__chapter-number{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 36px;width:36px!important;height:36px!important;border-radius:10px!important;background:linear-gradient(135deg,#1c4fe0,#7a45e6)!important;border:0!important;font-weight:700!important;font-size:15px!important;align-self:center!important;margin:0!important;position:static!important;padding:0!important;line-height:1!important}
 @ .curriculum__lesson{border-color:#24356f!important;background:transparent!important}
 @ .curriculum__lesson *{color:#cfd8f5!important}
@@ -72,6 +72,11 @@
 @ .cta .subtitle{color:#eef3ff!important;font-size:18px!important;margin:0 0 20px!important}
 @ .cta .product-actions__buttons{justify-content:flex-start!important}
 @ .cta .button--primary{background:#fff!important;color:#123bb5!important;box-shadow:0 0 24px #ffffff55!important}
+@ .header,@ .footer{background:#07102f!important;border:0!important}
+@ .header{border-bottom:1px solid #24356f!important}
+@ .footer{border-top:1px solid #24356f!important}
+@ .header *,@ .footer *{color:#e8edff!important}
+@ .header__user-menu *:not(button):not(i):not(img):not(span){background-color:#0c1840!important}
 @ .bl-more{display:block;margin:18px auto 0;padding:12px 26px;border-radius:12px;border:1px solid #3c6de0;background:#101f55;color:#fff;font:600 16px Outfit,sans-serif;cursor:pointer}
 @ .titled-paragraph[data-bl-cards]>.grid{display:block!important}
 @ .titled-paragraph[data-bl-cards] .titled-paragraph__heading{margin:0 0 24px!important}
@@ -85,6 +90,7 @@
 @ .bl-cards p{margin:0!important;font-size:17px!important}
 @media(max-width:860px){
 @ .bl-cards{grid-template-columns:minmax(0,1fr);gap:14px}
+@ main .banner-product>.image-or-video{padding:0 20px!important;box-sizing:border-box}
 @ .banner-product{grid-template-columns:minmax(0,1fr)!important;gap:28px!important;padding:28px 20px 24px!important}
 @ .banner-product>.image-or-video{order:0}
 @ main .section{padding:32px 0!important}
