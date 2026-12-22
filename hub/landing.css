@@ -73,7 +73,18 @@
 @ .cta .product-actions__buttons{justify-content:flex-start!important}
 @ .cta .button--primary{background:#fff!important;color:#123bb5!important;box-shadow:0 0 24px #ffffff55!important}
 @ .bl-more{display:block;margin:18px auto 0;padding:12px 26px;border-radius:12px;border:1px solid #3c6de0;background:#101f55;color:#fff;font:600 16px Outfit,sans-serif;cursor:pointer}
+@ .titled-paragraph[data-bl-cards]>.grid{display:block!important}
+@ .titled-paragraph[data-bl-cards] .titled-paragraph__heading{margin:0 0 24px!important}
+@ .titled-paragraph[data-bl-cards] .titled-paragraph__text{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+@ .bl-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+@ .bl-cards>div{background:linear-gradient(160deg,#101f55,#0a1438);border:1px solid #3c6de0;border-radius:18px;box-shadow:0 0 26px #2d6bff33;padding:24px 26px}
+@ .bl-cards>div:nth-child(4n+2){border-color:#2fb8d8;box-shadow:0 0 26px #46c3f233}
+@ .bl-cards>div:nth-child(4n+3){border-color:#6a3fd0;box-shadow:0 0 26px #9a5cff33}
+@ .bl-cards>div:nth-child(4n){border-color:#c04a90;box-shadow:0 0 26px #f0559f33}
+@ .bl-cards h3{font-size:22px!important;font-weight:700!important;margin:0 0 8px!important;line-height:1.25!important}
+@ .bl-cards p{margin:0!important;font-size:17px!important}
 @media(max-width:860px){
+@ .bl-cards{grid-template-columns:minmax(0,1fr);gap:14px}
 @ .banner-product{grid-template-columns:minmax(0,1fr)!important;gap:28px!important;padding:28px 20px 24px!important}
 @ .banner-product>.image-or-video{order:0}
 @ main .section{padding:32px 0!important}
