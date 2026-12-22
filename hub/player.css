@@ -37,3 +37,7 @@
 @ .course-player__left-drawer .ember-power-select-placeholder{color:#a9b5dc!important}
 @ .course-player__left-drawer i{color:#8fa6ea!important}
 @ .course-player__chapter-item__header::after,@ .course-player__chapter-item__container::after{border-color:#24356f!important}
+@ .course-player__content-header [class*="_content-header__action-button"]{background:#ffffff26!important;border:1px solid #ffffff66!important;border-radius:10px!important}
+@ .course-player__content-header :is(a,a *){color:#fff!important}
+@ .brand-color__dynamic-text,@ .brand-color__dynamic-text *{color:#fff!important}
+@ .course-player__content-navigation button{border-radius:12px!important;font-family:Outfit,system-ui,sans-serif!important}
