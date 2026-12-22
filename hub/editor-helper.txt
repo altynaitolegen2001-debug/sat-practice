@@ -1,0 +1,18 @@
+window.W=ms=>new Promise(r=>setTimeout(r,ms));
+window.fd=()=>[...document.querySelectorAll('iframe')].map(f=>{try{return f.contentDocument}catch(e){return null}}).find(d=>d&&d.querySelector('.section'));
+window.bt=re=>[...fd().querySelectorAll('button'),...document.querySelectorAll('button')].filter(b=>re.test((b.getAttribute('aria-label')||b.title||b.innerText||'').trim()));
+window.setE=async(el,html)=>{const d=fd(),w=d.defaultView;el.scrollIntoView({block:'center'});el.focus();const r=d.createRange();r.selectNodeContents(el);const s=w.getSelection();s.removeAllRanges();s.addRange(r);d.execCommand('insertHTML',false,html);await W(250);el.blur();await W(350)};
+window.ed=q=>[...fd().querySelectorAll(q+' [contenteditable=true]')].filter(e=>/^(H\d|P)$/.test(e.tagName));
+window.fill=async id=>{const c=TX.courses[id],log=[];
+const S=async(q,i,t)=>{const e=ed(q)[i];if(!e){log.push('MISSING '+q+i);return}const pl=t.replace(/<br>/g,'\n').trim();if(e.innerText.trim()!=pl)await setE(e,t);if(ed(q)[i].innerText.replace(/\s+/g,' ').trim()!=pl.replace(/\s+/g,' '))log.push('DIFF '+q+i)};
+if(!c.h1)return 'image only';
+await S('.banner-product',0,c.h1);await S('.banner-product',1,c.sub);
+for(let i=0;i<3;i++)for(const j of [0,1])await S('.highlights-with-images',i*2+j,TX.results[i][j]);
+if(ed('.titled-paragraph').length){await S('.titled-paragraph',0,"What's inside");await S('.titled-paragraph',1,c.about.map(a=>a[0]+'<br>'+a[1]).join('<br><br>'))}else log.push('no about');
+await S('.media-and-text',0,TX.team[0]);await S('.media-and-text',1,TX.team[1]);
+if(ed('.cta').length){await S('.cta',0,c.cta[0]);await S('.cta',1,c.cta[1])}else log.push('no cta');
+fd().defaultView.scrollTo(0,0);return log.join(', ')||'ok'};
+window.label=async()=>{for(const a of fd().querySelectorAll('a[contenteditable=true]'))if(/^Enroll/i.test(a.innerText.trim())&&a.innerText.trim()!='Enroll now')await setE(a,'Enroll now')};
+window.pub=async()=>{const p=bt(/^Publish changes$/)[0];if(!p)return 'no publish button';p.click();await W(2000);const b=bt(/^Publish$/).pop();if(!b)return 'no dialog';b.click();await W(7000);const ok=/Your page is live/.test(document.body.innerText);const n=bt(/^Done$/)[0];n&&n.click();return ok?'LIVE':'?'};
+window.seo=async id=>{const c=TX.courses[id];bt(/^Open page settings$/)[0].click();await W(1500);[...document.querySelectorAll('button,a,li,span,div')].filter(e=>e.innerText&&e.innerText.trim()=='SEO').pop().click();await W(1200);const i=[...document.querySelectorAll('input[type=text]')],de=document.querySelectorAll('textarea')[0];const old='OLD name='+i[0].value+' | desc='+de.value;const set=(e,v)=>{Object.getOwnPropertyDescriptor(Object.getPrototypeOf(e),'value').set.call(e,v);e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))};set(i[0],c.h1);set(de,c.sub);await W(500);bt(/^Save$/).pop().click();await W(3500);return old};
+window.live=async id=>{const d=new DOMParser().parseFromString(await (await fetch('/courses/'+TX.courses[id].slug,{cache:'no-store'})).text(),'text/html');return d.title+' :: '+[...d.querySelectorAll('main .section')].map(s=>s.textContent.trim().replace(/\s+/g,' ').slice(0,45)).join(' / ')};
