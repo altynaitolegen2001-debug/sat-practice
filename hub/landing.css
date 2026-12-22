@@ -99,6 +99,6 @@
 @ .highlights-with-images__item,@ .media-and-text .media,@ .media-and-text .details{flex:0 0 auto!important;width:100%!important}
 @ .titled-paragraph>.grid{grid-template-columns:minmax(0,1fr)!important;gap:20px!important}
 @ .titled-paragraph__text{padding:22px 20px!important}
-@ main .section.cta>.grid{grid-template-columns:minmax(0,1fr)!important;margin:0 20px!important;padding:28px 22px!important;gap:16px!important}
+@ main .section.cta>.grid{grid-template-columns:minmax(0,1fr)!important;width:calc(100% - 40px)!important;margin:0 20px!important;padding:28px 22px!important;gap:16px!important}
 @ .banner-product .product-actions .button{width:100%!important;text-align:center}
 }
