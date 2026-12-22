@@ -46,3 +46,7 @@
 @ :is(button,a,input).brand-color__background:not(.course-player__top-bar__menu-toggle),@ :is(button,a).brand-color__background:not(.course-player__top-bar__menu-toggle) *{color:#fff!important}
 @ :is(button,a).brand-color__background:not(.course-player__top-bar__menu-toggle){background:#1d4ed8!important;border-radius:10px!important;font-family:Outfit,system-ui,sans-serif!important}
 @ :is(button,a).brand-color__background:not(.course-player__top-bar__menu-toggle):hover{background:#173fb0!important}
+@ .course-player__left-drawer [data-percentage-completion="100"] :is(.progress-ring__ring,.progress-ring--fill,.progress-ring__ring-inset){background:#2f9e54!important}
+@ .course-player__left-drawer .progress-ring__checkmark,@ .course-player__left-drawer .progress-ring__checkmark i{color:#fff!important}
+@ .course-player__left-drawer .content-item__progress--completed .content-item__progress-icon,@ .course-player__left-drawer .content-item__progress--complete .content-item__progress-icon{color:#2f9e54!important}
+@ .course-player__quiz__percent{color:#2b7f45!important}
