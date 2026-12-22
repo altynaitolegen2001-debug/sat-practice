@@ -106,6 +106,7 @@ if(P.groups){p=el('div','section bl-prog');var w=el('div'),u=el('ul');P.groups.f
 w.append(el('h2','title','What you will learn'),el('p','bl-lead',P.lead),u);p.append(w)}
 else if(T&&!P.order){T.classList.add('bl-lead-cards')}
 var at=q('banner-product');(P.order?P.order.map(q):p?[p,q('curriculum'),T,q('highlights-with-images'),q('media-and-text')]:[T,q('curriculum'),q('highlights-with-images'),q('media-and-text')]).forEach(function(x){if(x&&at){at.after(x);at=x}});
+setTimeout(function(){var c=M.querySelector('.curriculum__list-item');if(!c||c.querySelectorAll('.curriculum__lesson').length<9)return;var b=c.querySelector('[aria-expanded=true]');if(b)b.click()},600);
 var r=q('highlights-with-images');if(r)r.prepend(el('h2','title bl-rh',P.results||'Student results'))}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 })();
