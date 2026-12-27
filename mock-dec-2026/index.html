@@ -284,23 +284,38 @@ function isRight(q,a){if(a==null||a==='')return false;return q.t==='spr'?sprOK(a
 function countRight(i,onTime){const qs=modQs(i),A=ansOf(i,onTime);return qs.reduce((n,q,k)=>n+(isRight(q,A[k])?1:0),0)}
 
 // ---------- code screen ----------
+// Only the 4 digits matter, so Cyrillic letters, a missing or long dash and extra spaces all work
+const PREFIX='DEC', OTHER={dir:'../mock-original-1/',prefix:'SAT'};
+function normCode(prefix,raw){const d=raw.replace(/\D/g,'');return d.length===4?prefix+'-'+d:raw.trim().toUpperCase().replace(/\s+/g,'')}
+const fileId=async code=>(await sha(SALT+code)).slice(0,20);
+let autoCode=false;
 $('fCode').onsubmit=async e=>{
   e.preventDefault();
-  const code=$('code').value.trim().toUpperCase().replace(/\s+/g,'');
+  const raw=$('code').value,code=normCode(PREFIX,raw),auto=autoCode;autoCode=false;
   if(!code){$('codeErr').textContent='Введи код.';return}
   $('codeBtn').disabled=true;$('codeErr').textContent='Проверяю…';
+  let msg='Нет связи с сайтом. Проверь интернет и попробуй ещё раз.';
   try{
-    const fid=(await sha(SALT+code)).slice(0,20);
+    const fid=await fileId(code);
     const r=await fetch('data/'+fid+'.bin');
+    if(r.status===404){
+      if(auto){sessionStorage.removeItem('satmock:code');$('code').value='';msg='';throw 0}
+      // a code of the other mock typed in this lesson: open that mock
+      const oc=normCode(OTHER.prefix,raw),o=await fetch(OTHER.dir+'data/'+await fileId(oc)+'.bin',{method:'HEAD'});
+      if(o.ok){sessionStorage.setItem('satmock:code',oc);location.href=OTHER.dir+location.search;return}
+      msg='Неверный код. Проверь и попробуй ещё раз.';throw 0;
+    }
     if(!r.ok)throw 0;
-    D=await decrypt(await r.arrayBuffer(),code);
+    const buf=await r.arrayBuffer();
+    msg='Не получилось открыть тест. Обнови страницу и попробуй ещё раз.';
+    D=await decrypt(buf,code);
     FID=fid;CODE=code;
     sessionStorage.setItem('satmock:code',code);
     const old=localStorage.getItem(KEY());
     S=old?JSON.parse(old):null;
     $('codeErr').textContent='';
     if(S&&S.name){resume()}else{$('testTitle').textContent='SAT Mock · '+D.title;show('sName');$('nm').focus()}
-  }catch(err){$('codeErr').textContent='Неверный код. Проверь и попробуй ещё раз.'}
+  }catch(err){$('codeErr').textContent=msg}
   $('codeBtn').disabled=false;
 };
 function show(id){for(const s of ['sCode','sName','sTest','sBreak','sRes'])$(s).hidden=s!==id}
@@ -531,7 +546,7 @@ function reviewQ(i,j){
 // prefill name from Thinkific (?name={{first_name}} {{last_name}})
 (()=>{const n=new URLSearchParams(location.search).get('name');if(n&&!n.includes('{{')&&n.trim())$('nm').value=n.trim()})();
 // auto-resume within the same tab session
-(async()=>{const c=sessionStorage.getItem('satmock:code');if(c){$('code').value=c;$('fCode').requestSubmit()}})();
+(async()=>{const c=sessionStorage.getItem('satmock:code');if(c){$('code').value=c;autoCode=true;$('fCode').requestSubmit()}})();
 </script>
 </body>
 </html>
