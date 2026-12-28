@@ -217,6 +217,38 @@
     "Build a strong base first",
     "Start with chapter one and move on when you feel ready."
    ]
+  },
+  "3620454": {
+   "slug": "new-course-1",
+   "cover": "3620454-pre-ielts-academic.jpg",
+   "h1": "Pre-IELTS Academic, step by step",
+   "sub": "Listening, Reading, Writing and Speaking for the Academic test, one task at a time. Try a short first test, learn how each task works, then practise it.",
+   "team": [
+    "Learn with the Brilliant team",
+    "We are a team of teachers at Brilliant Education Centre. We break the exam into clear tasks, teach them step by step and give you plenty of practice, so you always know what to work on next."
+   ],
+   "about": [
+    [
+     "Listening",
+     "Parts 1 to 4, from forms and maps to lectures. Practice in every chapter and two full tests at the end."
+    ],
+    [
+     "Reading",
+     "12 types of questions, with three practice texts for each one."
+    ],
+    [
+     "Writing",
+     "From clear sentences to essays, graphs, charts, processes and maps. Finish with a full writing test."
+    ],
+    [
+     "Speaking",
+     "Longer answers, the two-minute talk and giving opinions. Finish with a full speaking test."
+    ]
+   ],
+   "cta": [
+    "Ready to start Pre-IELTS?",
+    "Take the short first test, see what to work on and open your first lesson today."
+   ]
   }
  }
 }

@@ -9,7 +9,7 @@ if(!c.h1)return 'image only';
 await S('.banner-product',0,c.h1);await S('.banner-product',1,c.sub);
 for(let i=0;i<3;i++)for(const j of [0,1])await S('.highlights-with-images',i*2+j,TX.results[i][j]);
 if(ed('.titled-paragraph').length){await S('.titled-paragraph',0,"What's inside");await S('.titled-paragraph',1,c.about.map(a=>a[0]+'<br>'+a[1]).join('<br><br>'))}else log.push('no about');
-await S('.media-and-text',0,TX.team[0]);await S('.media-and-text',1,TX.team[1]);
+await S('.media-and-text',0,(c.team||TX.team)[0]);await S('.media-and-text',1,(c.team||TX.team)[1]);
 if(ed('.cta').length){await S('.cta',0,c.cta[0]);await S('.cta',1,c.cta[1])}else log.push('no cta');
 fd().defaultView.scrollTo(0,0);return log.join(', ')||'ok'};
 window.label=async()=>{for(const a of fd().querySelectorAll('a[contenteditable=true]'))if(/^Enroll/i.test(a.innerText.trim())&&a.innerText.trim()!='Enroll now')await setE(a,'Enroll now')};
