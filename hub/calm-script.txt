@@ -22,6 +22,13 @@ var PAGES={'master-math-for-nuet':{lead:'From number basics to past admission pa
 ['Equations and inequalities','Linear and quadratic equations, systems and inequalities'],
 ['Functions','The basics of functions'],
 ['Geometry','Angles, triangles, quadrilaterals, circles, area and volume']]},
+'new-course-1':{lead:'All four parts of the Academic test, one type of task at a time.',groups:[
+['Listening','Forms, notes and tables, maps, matching, multiple choice, flow-charts and lectures'],
+['Reading','True / False / Not Given, matching headings, multiple choice, summaries, diagrams and more'],
+['Writing Task 1','Line graphs, bar and pie charts, tables, processes and maps'],
+['Writing Task 2','Paragraphs, planning, opinion, discussion, advantages and problem-solution essays'],
+['Speaking','Parts 1, 2 and 3 on topics like technology, sport, food, education and health'],
+['Tests','A first test in each skill, then full tests in listening, writing and speaking']]},
 /* these pages already have their program in the "What's inside" section, so that section goes first */
 'master-the-sat':{},'sat-quiz-1':{},'daily-challenges-nuet-june':{},'nazarbayev-university-entrance-test-course':{},
 'sat-mock-tests':{results:'How it works',order:['highlights-with-images','titled-paragraph','curriculum']}};
