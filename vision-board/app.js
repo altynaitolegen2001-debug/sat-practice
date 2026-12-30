@@ -1,7 +1,7 @@
 {
 const $=i=>document.getElementById(i),NU='Nazarbayev University',IELTS=/[?&]t=ielts\b/.test(location.search),KEY='nu-vision-2027'+(IELTS?'-ielts':''),MAX=20,WMAX=8;
 const FM={story:['Story',1080,1920],wall:['Phone wallpaper',1170,2532],a4:['A4 print',1654,2339],ticket:['Ticket only',1080,1080]};
-const S=Object.assign({step:'home',name:'',tests:{nuet:180,sat:1400,ielts:7},on:IELTS?{nuet:0,sat:0,ielts:1}:{nuet:1,sat:0,ielts:1},kind:'uni',dream:{},uni:NU,school:'',date:'',yes:[],seen:[],own:[],words:[],fmt:'story',ly:'mosaic',bg:0,seed:1,ov:{}},(()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch{}})()||{});
+const S=Object.assign({step:'home',name:'',tests:{nuet:180,sat:1400,ielts:7},on:IELTS?{nuet:0,sat:0,ielts:1}:{nuet:1,sat:0,ielts:1},kind:'uni',dream:{},uni:NU,school:'',date:'',yes:[],seen:[],own:[],words:[],tk:1,me:null,fmt:'story',ly:'mosaic',bg:0,seed:1,ov:{}},(()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch{}})()||{});
 let tm;const save=()=>{clearTimeout(tm);tm=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}},200)};
 self.claude?.hot?.snapshot?.(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{};return{}});
 const say=t=>{$('msg').textContent=t;$('msg').hidden=false;clearTimeout(say.t);say.t=setTimeout(()=>$('msg').hidden=true,3200)};
@@ -10,10 +10,10 @@ const mk=(tag,o={},...k)=>{const e=Object.assign(document.createElement(tag),o);
 /* images: fetched as blobs so the canvas can always be saved */
 const IM={},BAD=new Set();
 const load=(id,src)=>IM[id]??=(async()=>{try{let u=src;if(!src.startsWith('data:')){const r=await fetch(src);if(!r.ok)throw 0;u=URL.createObjectURL(await r.blob())}const i=new Image();i.src=u;await i.decode();return IM[id].img=i}catch{BAD.add(id);return null}})();
-const pic=id=>PICS.find(p=>p.id===id)||S.own.find(p=>p.id===id);
+const pic=id=>id==='me'?S.me:PICS.find(p=>p.id===id)||S.own.find(p=>p.id===id);
 const need=id=>{const p=pic(id);return p?load(id,p.src):null};
 const logo=id=>LOGOS?load('logo-'+id,`img/logo-${id}.png`):Promise.resolve(null);
-const got=id=>IM[id]?.img;
+const got=id=>IM[id]?.img;const meOn=st=>!!(st.demo||st.me?.on&&got('me')),enough=()=>S.yes.length>0||!!S.me?.on;
 const fonts=()=>Promise.all(['400 40px "Yeseva One"','600 40px Caveat','500 20px Onest','700 20px Onest'].map(f=>document.fonts.load(f,'Aa Әқ Яя').catch(()=>0)));
 
 /* drawing */
@@ -46,20 +46,33 @@ const spread=n=>{const R=Math.ceil(n/(n>14?4:3)),b=Math.floor(n/R),x=n%R;return[
 function layout(st,W,H){ // returns items in draw order: cx,cy,w,h,r
  const r=rnd(st.seed*991),out=[],m=W*.037,g=W*.012,wall=st.fmt==='wall',top=wall?H*.297:W*.2,bot=wall?H*.93:H-m,ids=st.yes.slice();
  for(let i=ids.length-1;i>0&&st.seed>1;i--){const j=Math.floor(r()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}
- const n=ids.length,tw=W*(st.ly==='mosaic'?.93:n>9?.7:.8),th=tw/2;
- if(st.ly==='mosaic'){
+ const n=ids.length,me=meOn(st),tk=st.tk!==0,tw=W*(me?(st.ly==='mosaic'?.66:.56):st.ly==='mosaic'?.93:n>9?.7:.8),th=tk?tw/2:0;
+ if(st.ly==='mosaic'&&me){ // me in the middle, pictures around, ticket at the bottom
+  const end=tk?bot-th-W*.03:bot,area=end-top,fl=n<4?0:n<8?2:4,rest=n-fl,a=n===1?0:Math.floor(rest/2),b=rest-a,rows=k=>k?k<4?[k]:spread(k):[],ra=rows(a),rb=rows(b),most=Math.max(ra.length,rb.length);
+  const mh=most?Math.min(W*.8,Math.max(area*.36,area*1.9/(1.9+2*most*.85))):area,mw=Math.min(mh*(fl?.86:.95),W*(fl?.44:.9)),side=ra.length?(area-mh)/2:0,my=top+side+mh/2;let z=0;
+  const put=(R,y,h)=>{const hh=(h-g*R.length)/R.length;R.forEach(k=>{const p=[...Array(k)].map(()=>.75+r()*.6),q=p.reduce((a,b)=>a+b,0);let x=m;p.forEach(v=>{const w=(W-2*m-g*(k-1))*v/q;out.push({k:ids[z++],t:'pic',cx:x+w/2,cy:y+hh/2,w,h:hh,r:0});x+=w+g});y+=hh+g})};
+  if(ra.length)put(ra,top,side);
+  if(fl){const w=(W-2*m-mw)/2-g,k=fl/2,h=(mh-g*(k-1))/k;for(const x of[m+w/2,W-m-w/2])for(let i=0;i<k;i++)out.push({k:ids[z++],t:'pic',cx:x,cy:my-mh/2+h/2+i*(h+g),w,h,r:0})}
+  if(rb.length)put(rb,my+mh/2+g,end-my-mh/2);
+  if(tk)out.push({k:'ticket',t:'ticket',cx:W/2,cy:bot-th/2,w:tw,h:th,r:-.012});
+  out.push({k:'me',t:'me',cx:W/2,cy:my,w:mw,h:mh,r:0});
+  const far=out.filter(o=>o.t==='pic'&&Math.abs(o.cy-my)>mh/2),ph=far;st.words.forEach((w,i)=>{const o=ph.length?ph[Math.floor((i+.5)*ph.length/st.words.length)]:{cx:W/2,cy:my+mh/2-W*(.07+.1*(st.words.length-1-i)),h:0};out.push({k:'w'+w,t:'word',txt:w,i,cx:o.cx,cy:o.cy+o.h*.33,r:(r()-.5)*.12})});
+ }else if(st.ly==='mosaic'){
   const A=[[],[1],[1,1],[2,1],[2,2],[2,3],[2,1,3],[2,1,2,2],[2,1,2,3],[2,1,3,3]][n]||spread(n);
   const rows=A.map((k,i)=>({k,h:k===1?1.12:k===2?1:k===3?.86:.8}));const upN=Math.ceil(rows.length/2),tot=rows.reduce((a,b)=>a+b.h,0)||1;
-  const free=bot-top-th-g*(rows.length+1)-W*.03,u=free/tot;let y=top,z=0;
+  const free=bot-top-th-g*(rows.length+1)-(tk?W*.03:0),u=free/tot;let y=top,z=0;
   const doRow=o=>{const h=o.h*u;const p=[...Array(o.k)].map(()=>.75+r()*.6),s=p.reduce((a,b)=>a+b,0);let x=m;p.forEach(q=>{const w=(W-2*m-g*(o.k-1))*q/s;out.push({k:ids[z],t:'pic',cx:x+w/2,cy:y+h/2,w,h,r:0});z++;x+=w+g});y+=h+g};
-  rows.slice(0,upN).forEach(doRow);const ty=y+th/2+W*.012;y+=th+W*.03;const mid=[ty-th/2,ty+th/2];rows.slice(upN).forEach(doRow);
-  out.push({k:'ticket',t:'ticket',cx:W/2,cy:ty,w:tw,h:th,r:-.012});
+  rows.slice(0,upN).forEach(doRow);const ty=y+th/2+W*.012;if(tk)y+=th+W*.03;const mid=[ty-th/2,ty+th/2];rows.slice(upN).forEach(doRow);
+  if(tk)out.push({k:'ticket',t:'ticket',cx:W/2,cy:ty,w:tw,h:th,r:-.012});
   const ph=out.filter(o=>o.t==='pic');st.words.forEach((w,i)=>{const o=ph.length?ph[Math.floor(i*ph.length/st.words.length+ph.length/st.words.length/2)]:{cx:W/2,cy:top+i*W*.12,h:0,w:0};out.push({k:'w'+w,t:'word',txt:w,i,cx:o.cx,cy:o.cy+o.h*.36,r:(r()-.5)*.12})});
  }else{
-  const cols=2+(n>6)+(n>12),area=bot-top-th,rowsN=Math.ceil(n/cols),up=Math.ceil(rowsN/2);const s=Math.min(W*.96/cols*(cols===3?1.1:1.02),area/Math.max(rowsN,1)*(n>9?1.02:.98));
-  ids.forEach((id,i)=>{const row=Math.floor(i/cols),c=i%cols,inR=Math.min(cols,n-row*cols),rh=area/rowsN;const y=top+rh*(row+.5)+(row>=up?th:0);out.push({k:id,t:'pic',cap:1,cx:W/2+(c-(inR-1)/2)*W*.95/cols+(r()-.5)*W*.03,cy:y+(r()-.5)*W*.03,w:s*.86,h:s,r:(r()-.5)*.24})});
-  const cy=top+area/Math.max(rowsN,1)*(rowsN?up:0)+th/2;out.push({k:'ticket',t:'ticket',cx:W/2,cy,w:tw,h:th,r:.025});
-  st.words.forEach((w,i)=>{const o=out[Math.floor((i+.5)*Math.max(n,1)/st.words.length)]||out[0];out.push({k:'w'+w,t:'word',txt:w,i,cx:o.cx,cy:o.cy-o.h*.27,r:(r()-.5)*.16})});
+  const fl=me&&n>3?2:0,N=n-fl,cols=2+(N>6)+(N>12),mh=me?(N?Math.min(W*.56,(bot-top)*.42):Math.min(W*.95,bot-top-th)):0,mw=mh*.82,gap=mh+th*(me?1.04:1),area=bot-top-gap,rowsN=Math.ceil(N/cols),up=me?Math.floor(rowsN/2):Math.ceil(rowsN/2);const s=Math.min(W*.96/cols*(cols===3?1.1:1.02),area/Math.max(rowsN,1)*(N>9?1.02:.98));
+  ids.slice(0,N).forEach((id,i)=>{const row=Math.floor(i/cols),c=i%cols,inR=Math.min(cols,N-row*cols),rh=area/rowsN;const y=top+rh*(row+.5)+(row>=up?gap:0);out.push({k:id,t:'pic',cap:1,cx:W/2+(c-(inR-1)/2)*W*.95/cols+(r()-.5)*W*.03,cy:y+(r()-.5)*W*.03,w:s*.86,h:s,r:(r()-.5)*.24})});
+  const y0=top+area/Math.max(rowsN,1)*(rowsN?up:0);
+  ids.slice(N).forEach((id,i)=>out.push({k:id,t:'pic',cap:1,cx:W*(i?.845:.155),cy:y0+mh/2+(r()-.5)*W*.04,w:W*.26,h:W*.31,r:(r()-.5)*.24}));
+  if(tk)out.push({k:'ticket',t:'ticket',cx:W/2,cy:y0+gap-th/2,w:tw,h:th,r:.025});
+  if(me)out.push({k:'me',t:'me',cx:W/2,cy:y0+mh/2,w:mw,h:mh,r:-.02});
+  const pp=out.filter((o,i)=>o.t==='pic'&&i<N);st.words.forEach((w,i)=>{const o=pp[Math.floor((i+.5)*pp.length/st.words.length)]||{cx:W/2,cy:me?y0+mh-W*(.07+.1*(st.words.length-1-i)):top+i*W*.12,h:0};out.push({k:'w'+w,t:'word',txt:w,i,cx:o.cx,cy:o.cy-o.h*.27,r:(r()-.5)*.16})});
  }
  const O=st.ov[st.fmt+st.ly]||{};out.forEach(o=>{const v=O[o.k]||{};o.cx+=(v.x||0)*W;o.cy+=(v.y||0)*W;o.s=v.s||1;o.r+=v.r||0});return out}
 function wordSize(c,o,W){const hand=o.i%2;o.f=(hand?'600 $px Caveat':'400 $px "Yeseva One"');o.fs=W*(hand?.074:.054);o.fs=fit(c,o.txt,o.f,Math.round(o.fs),W*.62);o.w=c.measureText(o.txt).width+W*.05;o.h=W*.088;const e=W*.02;const hw=o.w*o.s/2;o.cx=Math.min(W-hw-e,Math.max(hw+e,o.cx))}
@@ -71,6 +84,8 @@ function paint(cv,st,W,H,sel){
  const L=layout(st,W,H);
  for(const o of L){if(o.t==='word')wordSize(c,o,W);c.save();c.translate(o.cx,o.cy);c.rotate(o.r);c.scale(o.s,o.s);const x=-o.w/2,y=-o.h/2;
   if(o.t==='pic'){const p=pic(o.k)||{};if(o.cap){c.shadowColor='#0005';c.shadowBlur=W*.018;c.shadowOffsetY=W*.006;c.fillStyle='#fff';c.fillRect(x,y,o.w,o.h);c.shadowColor='transparent';const b=o.w*.055,q=o.h*.15;cover(c,got(o.k),p,x+b,y+b,o.w-2*b,o.h-b-q);if(p.t){c.fillStyle='#13203f';fit(c,p.t,'600 $px Caveat',Math.round(o.w*.115),o.w*.84);c.fillText(p.t,0,o.h/2-q/2)}}else cover(c,got(o.k),p,x,y,o.w,o.h)}
+  else if(o.t==='me'){const b=W*.014;c.shadowColor='#0006';c.shadowBlur=W*.03;c.shadowOffsetY=W*.008;c.fillStyle='#fff';c.fillRect(x,y,o.w,o.h);c.shadowColor='transparent';const X=x+b,Y=y+b,w=o.w-2*b,h=o.h-2*b;
+   if(st.demo){c.fillStyle=B[3];c.fillRect(X,Y,w,h);c.save();c.beginPath();c.rect(X,Y,w,h);c.clip();c.fillStyle=B[4];c.beginPath();c.arc(0,-h*.12,w*.2,0,7);c.fill();c.beginPath();c.ellipse(0,h*.42,w*.38,h*.3,0,0,7);c.fill();c.restore();c.fillStyle='#13203f';c.textAlign='center';c.textBaseline='middle';fit(c,'It is me','400 $px "Yeseva One"',Math.round(w*.15),w*.7);c.fillText('It is me',0,h*.36)}else cover(c,got('me'),S.me,X,Y,w,h)}
   else if(o.t==='ticket'){const k=o.w/1200;c.translate(x,y);c.scale(k,k);ticket(c,st);c.scale(1/k,1/k);c.translate(-x,-y)}
   else{const z=o.i%3,f=z===0?B[4]:z===1?'#ffffff':B[3];c.shadowColor='#0004';c.shadowBlur=W*.012;c.shadowOffsetY=W*.004;c.fillStyle=f;c.beginPath();const j=W*.005;c.moveTo(x,y+j);c.lineTo(x+o.w-j,y);c.lineTo(x+o.w,y+o.h-j);c.lineTo(x+j,y+o.h);c.fill();c.shadowColor='transparent';const l=parseInt(f.slice(1).padEnd(6,f.slice(1)),16);c.fillStyle=((l>>16)*.3+(l>>8&255)*.59+(l&255)*.11)>150?'#13203f':'#fff';c.textAlign='center';c.textBaseline='middle';c.font=o.f.replace('$',o.fs);c.fillText(o.txt,0,o.fs*.04)}
   if(sel===o.k){c.strokeStyle='#1f55d8';c.lineWidth=W*.008/o.s;c.setLineDash([W*.02,W*.012]);c.strokeRect(x,y,o.w,o.h)}
@@ -79,10 +94,10 @@ function paint(cv,st,W,H,sel){
 
 /* steps */
 const STEPS=['home','ticket','pics','wordstep','board'];
-function go(s){if(s==='board'&&!S.yes.length){say('Choose at least one picture first');s='pics'}S.step=s;save();STEPS.forEach(x=>$(x).hidden=x!==s);$('nav').hidden=s==='home';document.querySelectorAll('nav button').forEach(b=>b.dataset.s===s?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));scrollTo(0,0);sel=null;({home:hero,ticket:tick,pics,wordstep:words,board})[s]()}
+function go(s){if(s==='board'&&!enough()){say('Choose at least one picture first');s='pics'}S.step=s;save();STEPS.forEach(x=>$(x).hidden=x!==s);$('nav').hidden=s==='home';document.querySelectorAll('nav button').forEach(b=>b.dataset.s===s?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));scrollTo(0,0);sel=null;({home:hero,ticket:tick,pics,wordstep:words,board})[s]()}
 document.querySelectorAll('[data-s],[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.s||b.dataset.go));
-$('start').onclick=()=>go('ticket');
-async function hero(){const st={...S,kind:'uni',name:'Aru',tests:{nuet:190,sat:1450,ielts:7.5},on:{nuet:1,sat:1,ielts:1},uni:NU,on:IELTS?{ielts:1}:{nuet:1,sat:1,ielts:1},school:'seds',date:'',yes:['nudome','desk','macbook','tokyo','latte','atrium','stars','fireworks','ps5'],words:['I got in','One quiz a day','Dream big'],fmt:'story',ly:'mosaic',bg:0,seed:1,ov:{}};
+$('start').onclick=()=>go('ticket');$('tnext').onclick=()=>{S.tk=1;go('pics')};$('tskip').onclick=$('tskip2').onclick=()=>{S.tk=0;if(S.fmt==='ticket')S.fmt='story';album=false;go('pics')};
+async function hero(){const st={...S,demo:1,tk:1,kind:'uni',name:'Aru',tests:{nuet:190,sat:1450,ielts:7.5},on:{nuet:1,sat:1,ielts:1},uni:NU,on:IELTS?{ielts:1}:{nuet:1,sat:1,ielts:1},school:'seds',date:'',yes:['nudome','desk','macbook','tokyo','latte','atrium','stars','fireworks','ps5'],words:['I got in','One quiz a day','Dream big'],fmt:'story',ly:'mosaic',bg:0,seed:1,ov:{}};
  await Promise.all([fonts(),logo('nu'),logo('seds'),...st.yes.map(need)]);st.yes=st.yes.filter(got);paint($('hero'),st,810,1440)}
 
 /* ticket step */
@@ -103,10 +118,10 @@ async function tick(){$('sf').hidden=S.kind!=='uni'||S.uni!==NU;document.querySe
 /* cards */
 let album=S.yes.length>=MAX,cat='All';
 const uniCard=p=>['NU','Cities','Study'].includes(p.g),rest=()=>{const l=PICS.filter(p=>!S.seen.includes(p.id)&&!S.yes.includes(p.id)&&!BAD.has(p.id));return S.kind==='uni'?l:[...l.filter(p=>!uniCard(p)),...l.filter(uniCard)]}; // not applying anywhere: university cards come last
-function pics(){$('play').hidden=album;$('album').hidden=!album;album?grid():deck()}
+function pics(){meBtn();$('play').hidden=album;$('album').hidden=!album;album?grid():deck()}
 function dots(){$('dots').replaceChildren(...[...Array(Math.max(9,S.yes.length))].map((_,i)=>{const s=mk('span');const im=S.yes[i]&&got(S.yes[i]);if(S.yes[i]){s.className='on';if(im)s.style.backgroundImage=`url("${im.src}")`;else need(S.yes[i])?.then(()=>S.step==='pics'&&!album&&dots())}return s}));$('dots').scrollLeft=9999}
 async function deck(){dots();const q=rest();if(S.yes.length>=MAX||!q.length){album=true;return pics()}
- q.slice(1,5).forEach(p=>need(p.id));$('left').textContent=S.yes.length?`${S.yes.length} chosen. Stop when you like, ${MAX} is the most.`:`Choose up to ${MAX} pictures. Swipe right for mine.`;$('enough').disabled=!S.yes.length;$('undo').disabled=!S.seen.length;
+ q.slice(1,5).forEach(p=>need(p.id));$('left').textContent=S.yes.length?`${S.yes.length} chosen. Stop when you like, ${MAX} is the most.`:`Choose up to ${MAX} pictures. Swipe right for mine.`;$('enough').disabled=!enough();$('undo').disabled=!S.seen.length;
  const p=q[0];if(!await need(p.id))return deck();if(rest()[0]!==p)return;
  const nx=q[1]&&await need(q[1].id);if(rest()[0]!==p||album)return;
  const card=(p,im)=>mk('div',{className:'pc'},mk('img',{src:im.src,alt:p.t,draggable:false}),mk('b',{textContent:p.t}));
@@ -121,14 +136,19 @@ $('undo').onclick=()=>{if(busy)return;const id=S.seen.pop();S.yes=S.yes.filter(x
 addEventListener('keydown',e=>{if(S.step!=='pics'||album||/INPUT|SELECT/.test(e.target.tagName))return;if(e.key==='ArrowRight')choose(true);if(e.key==='ArrowLeft')choose(false)});
 $('again').onclick=()=>{if(S.yes.length>=MAX)return say(`You have ${MAX}. Tap one to take it off first.`);if(!rest().length)S.seen=S.yes.slice();album=false;pics()};
 function flip(id){if(S.yes.includes(id)){S.yes=S.yes.filter(x=>x!==id)}else{if(S.yes.length>=MAX)return say(`${MAX} is the limit. Tap a chosen one to take it off.`);S.yes.push(id);if(!S.seen.includes(id))S.seen.push(id)}S.ov={};save();grid()}
-function grid(){$('acount').textContent=`${S.yes.length} of ${MAX} chosen. Tap to add or take off.`;$('pnext').disabled=!S.yes.length;
+function grid(){$('acount').textContent=`${S.yes.length} of ${MAX} chosen. Tap to add or take off.`;$('pnext').disabled=!enough();
  $('cats').replaceChildren(...['All','Chosen',...new Set(PICS.map(p=>p.g))].map(g=>{const b=mk('button',{textContent:g,ariaPressed:g===cat});b.onclick=()=>{cat=g;grid()};return b}));
  const L=[...S.own,...PICS].filter(p=>!BAD.has(p.id)&&(cat==='All'||(cat==='Chosen'?S.yes.includes(p.id):p.g===cat)));
  const old=new Map([...$('grid').children].map(b=>[b.dataset.id,b]));
  $('grid').replaceChildren(...L.map(p=>{let b=old.get(p.id);if(!b){const i=mk('img',{alt:''});b=mk('button',{type:'button'},i,mk('span',{textContent:p.t||'My photo'}));b.dataset.id=p.id;b.onclick=()=>flip(p.id);need(p.id).then(m=>m?i.src=m.src:b.remove())}b.ariaPressed=S.yes.includes(p.id);return b}))}
-const OWNMAX=6,ownFull=()=>{if(S.own.length>=OWNMAX){const i=S.own.findIndex(p=>!S.yes.includes(p.id));if(i<0)return true;S.own.splice(i,1)}return false};$('own').onclick=$('own2').onclick=()=>{if(S.yes.length>=MAX)return say(`${MAX} is the limit. Take one off, then add your photo.`);if(ownFull())return say(`${OWNMAX} own photos is the limit. Take one off in See all first.`);$('file').click()};
-$('file').onchange=async e=>{const fs=[...e.target.files];e.target.value='';let n=0,bad=0,full=0;for(const f of fs){if(S.yes.length>=MAX||ownFull()){full=1;break}const u=URL.createObjectURL(f);try{const i=new Image();i.src=u;await i.decode();const k=Math.min(1,900/Math.max(i.width,i.height)),c=mk('canvas',{width:i.width*k,height:i.height*k});c.getContext('2d').drawImage(i,0,0,c.width,c.height);const id='own'+Date.now()+n;S.own.push({id,g:'Mine',t:'',x:50,y:45,src:c.toDataURL('image/jpeg',.82)});await need(id);S.yes.push(id);S.seen.push(id);S.ov={};n++}catch{bad=1}URL.revokeObjectURL(u)}
+const OWNMAX=10,ownFull=()=>{if(S.own.length>=OWNMAX){const i=S.own.findIndex(p=>!S.yes.includes(p.id));if(i<0)return true;S.own.splice(i,1)}return false};$('own').onclick=$('own2').onclick=()=>{if(S.yes.length>=MAX)return say(`${MAX} is the limit. Take one off, then add your photo.`);if(ownFull())return say(`${OWNMAX} own photos is the limit. Take one off in See all first.`);$('file').click()};$('own0').onclick=()=>{album=false;go('pics');$('own2').click()};
+$('file').onchange=async e=>{const fs=[...e.target.files];e.target.value='';let n=0,bad=0,full=0;for(const f of fs){if(S.yes.length>=MAX||ownFull()){full=1;break}const u=URL.createObjectURL(f);try{const i=new Image();i.src=u;await i.decode();const k=Math.min(1,840/Math.max(i.width,i.height)),c=mk('canvas',{width:i.width*k,height:i.height*k});c.getContext('2d').drawImage(i,0,0,c.width,c.height);const id='own'+Date.now()+n;S.own.push({id,g:'Mine',t:'',x:50,y:45,src:c.toDataURL('image/jpeg',.78)});await need(id);S.yes.push(id);S.seen.push(id);S.ov={};n++}catch{bad=1}URL.revokeObjectURL(u)}
  if(n){save();if(album)cat='All';if(S.step==='pics')pics()}if(fs.length)say(full?`${n} added. ${S.own.length>=OWNMAX?OWNMAX+' own photos':MAX+' pictures'} is the limit.`:bad?'One file did not open. Try a JPG or PNG photo.':n>1?`${n} photos are on your board`:'Your photo is on your board')};
+
+/* a photo of the person: always in the centre of the board */
+function meBtn(){for(const i of['me1','me2']){const b=$(i),t=b.querySelector('span')||b;t.textContent=S.me?'Change my photo':'Photo of me';b.classList.toggle('set',!!S.me);b.style.setProperty('--th',S.me?`url("${S.me.src}")`:'none')}}
+let meBack=0;const askMe=()=>$('mefile').click();$('me1').onclick=$('me2').onclick=()=>{meBack=0;askMe()};
+$('mefile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const u=URL.createObjectURL(f);try{const i=new Image();i.src=u;await i.decode();const k=Math.min(1,1000/Math.max(i.width,i.height)),c=mk('canvas',{width:i.width*k,height:i.height*k});c.getContext('2d').drawImage(i,0,0,c.width,c.height);delete IM.me;BAD.delete('me');S.me={src:c.toDataURL('image/jpeg',.82),x:50,y:35,on:1};await need('me');S.ov={};save();say('You are in the centre of the board');meBack?board():pics()}catch{say('This file did not open. Try a JPG or PNG photo.')}URL.revokeObjectURL(u)};
 
 /* words */
 function words(){$('wcount').textContent=`${S.words.length} of ${WMAX} chosen`;$('words').replaceChildren(...[...WORDS,...S.words.filter(w=>!WORDS.includes(w))].map(w=>{const b=mk('button',{type:'button',textContent:w,ariaPressed:S.words.includes(w)});b.onclick=()=>addW(w);return b}))}
@@ -138,11 +158,12 @@ $('wf').onsubmit=e=>{e.preventDefault();const w=$('wown').value.trim();if(!w)ret
 /* board */
 let sel=null,items=[];
 const seg=(el,arr,cur,on)=>el.replaceChildren(...arr.map(([k,n,c])=>{const b=mk('button',{type:'button',ariaPressed:k===cur});if(c){b.className='sw';b.style.background=c;b.ariaLabel=b.title=n}else b.textContent=n;b.onclick=()=>on(k);return b}));
-const redraw=()=>{const[,W,H]=FM[S.fmt];items=paint($('cv'),S,W,H,sel);$('tool').hidden=!sel;$('hint').hidden=!!sel;$('cv').classList.toggle('sel',!!sel);$('del').hidden=sel==='ticket'};
+const redraw=()=>{const[,W,H]=FM[S.fmt];items=paint($('cv'),S,W,H,sel);$('tool').hidden=!sel;$('hint').hidden=!!sel;$('cv').classList.toggle('sel',!!sel);0};
 const upd=o=>{Object.assign(S,o);sel=null;save();board()};
 async function board(){$('bt').textContent=S.name?`${S.name}, your 2027`:'Your 2027';
- seg($('fmt'),Object.entries(FM).map(([k,v])=>[k,v[0]]),S.fmt,k=>upd({fmt:k}));seg($('ly'),[['mosaic','Mosaic'],['polaroid','Polaroids']],S.ly,k=>upd({ly:k}));seg($('bgs'),BGS.map((b,i)=>[i,b[0],b[1]]),S.bg,k=>upd({bg:k}));$('lyf').hidden=$('mix').hidden=S.fmt==='ticket';
- await Promise.all([fonts(),logo('nu'),S.school&&logo(S.school),...S.yes.map(need)]);const ok=S.yes.filter(got);if(ok.length!==S.yes.length&&ok.length){S.yes=ok;save()}redraw()}
+ seg($('has'),[['me','Me'],['tk','Ticket']],'',k=>{if(k==='tk'){S.tk=S.tk===0?1:0;if(!S.tk&&S.fmt==='ticket')S.fmt='story'}else if(!S.me){meBack=1;return askMe()}else if(S.me.on&&!S.yes.length)return say('Keep at least one picture');else S.me.on=S.me.on?0:1;upd({ov:{}})});[...$('has').children].forEach((b,i)=>b.ariaPressed=i?S.tk!==0:!!S.me?.on);
+ seg($('fmt'),Object.entries(FM).filter(([k])=>k!=='ticket'||S.tk!==0).map(([k,v])=>[k,v[0]]),S.fmt,k=>upd({fmt:k}));seg($('ly'),[['mosaic','Mosaic'],['polaroid','Polaroids']],S.ly,k=>upd({ly:k}));seg($('bgs'),BGS.map((b,i)=>[i,b[0],b[1]]),S.bg,k=>upd({bg:k}));$('lyf').hidden=$('mix').hidden=S.fmt==='ticket';
+ await Promise.all([fonts(),logo('nu'),S.school&&logo(S.school),S.me&&need('me'),...S.yes.map(need)]);const ok=S.yes.filter(got);if(ok.length!==S.yes.length&&ok.length){S.yes=ok;save()}redraw()}
 $('mix').onclick=()=>upd({seed:S.seed+1,ov:{}});
 const ov=k=>((S.ov[S.fmt+S.ly]??={})[k]??={x:0,y:0,s:1,r:0});
 const at=e=>{const b=$('cv').getBoundingClientRect(),k=$('cv').width/b.width;return[(e.clientX-b.left)*k,(e.clientY-b.top)*k]};
@@ -156,7 +177,7 @@ cv.onpointerup=e=>{if(!dr)return;const[x,y]=at(e);if(!dr.mv){sel=dr.was?null:dr.
  dr=null;save();redraw()};
 const tw=f=>()=>{if(!sel)return;f(ov(sel));save();redraw()};
 $('big').onclick=tw(v=>v.s=Math.min(2.5,v.s*1.12));$('small').onclick=tw(v=>v.s=Math.max(.4,v.s/1.12));$('turn').onclick=tw(v=>v.r+=.09);$('ok').onclick=()=>{sel=null;redraw()};
-$('del').onclick=()=>{if(sel.startsWith('w')&&S.words.includes(sel.slice(1)))S.words=S.words.filter(w=>w!==sel.slice(1));else if(S.yes.length>1){S.yes=S.yes.filter(i=>i!==sel);album=false}else return say('Keep at least one picture');sel=null;save();redraw()};
+$('del').onclick=()=>{if(sel==='ticket')S.tk=0;else if(sel==='me'){if(!S.yes.length)return say('Keep at least one picture');S.me.on=0}else if(sel.startsWith('w')&&S.words.includes(sel.slice(1)))S.words=S.words.filter(w=>w!==sel.slice(1));else if(S.yes.length>1||S.me?.on){S.yes=S.yes.filter(i=>i!==sel);album=false}else return say('Keep at least one picture');sel=null;save();board()};
 cv.onkeydown=e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(e.key==='Enter'){const i=items.findIndex(o=>o.k===sel);sel=items[(i+1)%items.length]?.k;redraw()}else if(d&&sel){e.preventDefault();const v=ov(sel);v.x+=d[0]*.01;v.y+=d[1]*.01;save();redraw()}else if(e.key==='Escape'){sel=null;redraw()}};
 
 /* saving */
