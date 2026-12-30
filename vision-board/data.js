@@ -8,9 +8,11 @@ const CC0='public domain', UNS='Unsplash', PICS=[
 ['atrium','NU','Coffee in the NU atrium',50,55,'Dinononozavr1, Wikimedia Commons, CC BY-SA 4.0'],
 ['trophy','Success','Win something big',50,50,UNS],
 ['iphone','Things','A new iPhone',50,32,'茅野ふたば, Wikimedia Commons, CC BY-SA 4.0'],
+['blogger','Success','Become a popular blogger',50,45,UNS],
 ['hands','Life','Time with people I love',50,50,CC0],
 ['nusign','NU','My name on the NU list',50,50,'Nazarbayev University media resources'],
 ['latte','Life','Slow mornings',50,50,CC0],
+['money','Success','Earn my first million',50,50,UNS],
 ['macbook','Things','A MacBook for uni',50,50,CC0],
 ['stars','Success','Dream bigger',50,70,CC0],
 ['nufront','NU','Move to the NU campus',45,45,'Nazarbayev University media resources'],
@@ -20,6 +22,7 @@ const CC0='public domain', UNS='Unsplash', PICS=[
 ['kaindy','Travel','Swim at Kaindy',50,50,'Jonas Satkauskas, Wikimedia Commons, CC BY-SA 2.5'],
 ['grad','Success','Graduation day',52,35,CC0],
 ['astana','NU','Live in Astana',70,45,'Matti Blume, Wikimedia Commons, CC BY-SA 4.0'],
+['likes','Success','A million followers',50,27,UNS],
 ['singapore','Cities','Study in Singapore',45,50,UNS],
 ['ipad','Things','iPad and Pencil for notes',75,40,UNS],
 ['flat','Life','My own apartment',50,55,UNS],
@@ -63,7 +66,7 @@ const CC0='public domain', UNS='Unsplash', PICS=[
 ['sunflower','Life','Grow every month',50,65,UNS],
 ['lake','Travel','A week without wifi',50,45,UNS]
 ].map(([id,g,t,x,y,c])=>({id,g,t,x,y,c,src:`img/${id}.jpg?v=4`}));
-const WORDS=['I got in','NU 2027','Trust the process','Dream big','No plan B','Focus','One quiz a day','Calm and ready','I can do hard things','My best year','Discipline','Proud parents','New chapter','Level up','Main character','Made it happen','Believe','Stay curious','Healthy and happy','Ақырын жүріп, анық бас','Бәрі болады'];
+const WORDS=['I got in','NU 2027','Rich and happy','Famous','Trust the process','Dream big','No plan B','Focus','One quiz a day','Calm and ready','I can do hard things','My best year','Discipline','Proud parents','New chapter','Level up','Main character','Made it happen','Believe','Stay curious','Healthy and happy','Ақырын жүріп, анық бас','Бәрі болады'];
 const SCHOOLS=[['seds','School of Engineering and Digital Sciences','#eb7627'],['ssh','School of Sciences and Humanities','#00b2ba'],['som','School of Medicine','#239b6c'],['smg','School of Mining and Geosciences','#5b4bb5'],['cps','Center for Preparatory Studies','#2f7fd6'],['gsb','Graduate School of Business','#ab8f78'],['',  'Still deciding','#1f55d8']];
 const TESTS=[['nuet','NUET',0,240,1,180,'/240'],['sat','SAT',400,1600,10,1400,'/1600'],['ielts','IELTS',0,9,.5,7,'/9']];
 const BGS=[['Sky','#c9ddf9','#0f2454','#1f55d8','#ffe08a'],['Royal','#1f4fc4','#ffffff','#ffd45e','#cfe2ff'],['Butter','#fbe6a6','#4a2508','#d1430f','#fff'],['Night','#101b45','#ffffff','#7fb2ff','#ffe08a'],['Lagoon','#0f6a78','#ffffff','#bdf0ea','#ffe08a'],['White','#ffffff','#13203f','#1f55d8','#ffe08a']];
