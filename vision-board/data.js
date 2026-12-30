@@ -1,12 +1,12 @@
 const LOGOS=false; // true shows the NU logo and school emblems (img/logo-*.png needed; NU must agree first)
 // Pictures: [file, group, wish on the card, focus x%, focus y%, credit]
-const CC0='public domain', PICS=[
+const CC0='public domain', UNS='Unsplash', PICS=[
 ['nudome','NU','Walk into NU as a student',50,45,'Nazarbayev University media resources'],
 ['desk','Study','Study a little every day',60,50,CC0],
 ['ps5','Things','PlayStation 5',50,50,'Xephuwu, Wikimedia Commons, CC BY-SA 4.0'],
 ['paris','Travel','See Paris',22,50,CC0],
 ['atrium','NU','Coffee in the NU atrium',50,55,'Dinononozavr1, Wikimedia Commons, CC BY-SA 4.0'],
-['trophy','Success','Win something big',50,50,CC0],
+['trophy','Success','Win something big',50,50,UNS],
 ['iphone','Things','A new iPhone',50,32,'茅野ふたば, Wikimedia Commons, CC BY-SA 4.0'],
 ['hands','Life','Time with people I love',50,50,CC0],
 ['nusign','NU','My name on the NU list',50,50,'Nazarbayev University media resources'],
@@ -14,25 +14,35 @@ const CC0='public domain', PICS=[
 ['macbook','Things','A MacBook for uni',50,50,CC0],
 ['stars','Success','Dream bigger',50,70,CC0],
 ['nufront','NU','Move to the NU campus',45,45,'Nazarbayev University media resources'],
-['gym','Life','Get stronger',50,50,CC0],
+['gym','Life','Get stronger',50,55,UNS],
+['camry','Things','My own Camry',45,55,UNS],
+['milan','Cities','Study in Milan',50,45,UNS],
 ['kaindy','Travel','Swim at Kaindy',50,50,'Jonas Satkauskas, Wikimedia Commons, CC BY-SA 2.5'],
 ['grad','Success','Graduation day',52,35,CC0],
 ['astana','NU','Live in Astana',70,45,'Matti Blume, Wikimedia Commons, CC BY-SA 4.0'],
-['ipad','Things','iPad for my notes',50,50,'彭家杰, Wikimedia Commons, CC BY-SA 3.0'],
+['singapore','Cities','Study in Singapore',45,50,UNS],
+['ipad','Things','iPad and Pencil for notes',75,40,UNS],
+['flat','Life','My own apartment',50,55,UNS],
+['istanbul','Cities','Study in Istanbul',62,50,UNS],
 ['library','Study','Quiet library hours',50,50,CC0],
 ['tokyo','Travel','Tokyo at night',55,50,CC0],
 ['rocket','Success','Take off',50,60,CC0],
+['bmw','Things','My first BMW',50,45,UNS],
 ['airpods','Things','AirPods Max',50,50,'SimonWaldherr, Wikimedia Commons, CC BY-SA 4.0'],
 ['cat','Life','A cat of my own',50,45,CC0],
 ['nuflag','NU','First day at NU',50,60,'Qarakesek, Wikimedia Commons, CC BY-SA 3.0'],
 ['notebook','Study','Finish what I start',50,55,CC0],
 ['nyc','Travel','New York from above',50,45,CC0],
-['porsche','Things','My dream car',50,50,CC0],
+['porsche','Things','A white Porsche',60,65,UNS],
+['budapest','Cities','Study in Budapest',50,50,UNS],
+['concert','Life','Go to a concert',45,60,UNS],
 ['sunrise','Life','Wake up early',40,40,CC0],
 ['fireworks','Success','Celebrate my score',45,50,CC0],
-['sneakers','Things','New sneakers',50,45,CC0],
+['sneakers','Things','New Adidas',50,65,UNS],
+['almaty','Cities','Student life in Almaty',50,45,UNS],
 ['aurora','Travel','Northern lights',50,50,CC0],
 ['reading','Study','Read 12 books',40,50,CC0],
+['hongkong','Cities','Study in Hong Kong',50,50,UNS],
 ['watch','Things','Apple Watch',50,50,CC0],
 ['ball','Life','Play every weekend',50,55,CC0],
 ['balloon','Travel','Fly in a balloon',55,40,CC0],
@@ -44,16 +54,19 @@ const CC0='public domain', PICS=[
 ['puppy','Life','A puppy',60,40,CC0],
 ['paint','Life','Make art',50,50,CC0],
 ['charyn','Travel','Road trip to Charyn',50,50,CC0],
-['tulips','Life','Flowers for mum',35,50,CC0],
+['tulips','Life','Flowers for mom',35,50,CC0],
 ['beach','Travel','Summer by the sea',50,55,CC0],
 ['vinyl','Life','Music I love',50,50,CC0],
 ['horses','Travel','Ride at sunset',55,60,CC0],
 ['fruit','Life','Eat well, feel good',50,45,CC0],
-['lavender','Life','Calm mind',50,50,CC0],
-['sunflower','Life','Grow every month',50,50,CC0],
-['lake','Travel','A week without wifi',50,50,CC0]
-].map(([id,g,t,x,y,c])=>({id,g,t,x,y,c,src:`img/${id}.jpg`}));
+['lavender','Life','Calm mind',50,70,UNS],
+['sunflower','Life','Grow every month',50,65,UNS],
+['lake','Travel','A week without wifi',50,45,UNS]
+].map(([id,g,t,x,y,c])=>({id,g,t,x,y,c,src:`img/${id}.jpg?v=4`}));
 const WORDS=['I got in','NU 2027','Trust the process','Dream big','No plan B','Focus','One quiz a day','Calm and ready','I can do hard things','My best year','Discipline','Proud parents','New chapter','Level up','Main character','Made it happen','Believe','Stay curious','Healthy and happy','Ақырын жүріп, анық бас','Бәрі болады'];
 const SCHOOLS=[['seds','School of Engineering and Digital Sciences','#eb7627'],['ssh','School of Sciences and Humanities','#00b2ba'],['som','School of Medicine','#239b6c'],['smg','School of Mining and Geosciences','#5b4bb5'],['cps','Center for Preparatory Studies','#2f7fd6'],['gsb','Graduate School of Business','#ab8f78'],['',  'Still deciding','#1f55d8']];
 const TESTS=[['nuet','NUET',0,240,1,180,'/240'],['sat','SAT',400,1600,10,1400,'/1600'],['ielts','IELTS',0,9,.5,7,'/9']];
 const BGS=[['Sky','#c9ddf9','#0f2454','#1f55d8','#ffe08a'],['Royal','#1f4fc4','#ffffff','#ffd45e','#cfe2ff'],['Butter','#fbe6a6','#4a2508','#d1430f','#fff'],['Night','#101b45','#ffffff','#7fb2ff','#ffe08a'],['Lagoon','#0f6a78','#ffffff','#bdf0ea','#ffe08a'],['White','#ffffff','#13203f','#1f55d8','#ffe08a']];
+
+// What the dream ticket is for: [id, button, field label, line on the ticket, example, big text, colour]
+const KINDS=[['uni','University'],['concert','A concert','Whose concert?','Concert of','My favourite artist','Concert','#5b4bb5'],['trip','A trip','Where do I want to go?','Going to','Somewhere new','Trip','#0f7f86'],['job','A new job','What job do I want?','Next job','The job I love','New job','#1f55d8'],['other','Something else','What is my dream?','My dream','My biggest dream','Dream','#d9671c']];

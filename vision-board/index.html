@@ -58,14 +58,15 @@ details{margin-top:28px;font-size:13px;color:var(--soft)}summary{min-height:32px
 </style></head><body>
 <nav id="nav" hidden aria-label="Steps"><button data-s="ticket">Ticket</button><button data-s="pics">Pictures</button><button data-s="wordstep">Words</button><button data-s="board">Board</button></nav>
 <main>
-<section id="home" class="two"><div><h1>My 2027 vision board</h1><p>Happy New Year! This is our 1 January surprise for you. Set your target scores, keep the pictures that feel like you, and save the board to your phone. It takes about five minutes.</p><div class="row"><button class="b p" id="start">Make my board</button></div><p class="note">Your name and photos stay on this device.</p></div><canvas id="hero" width="810" height="1440" role="img" aria-label="Example vision board with photos and a dream ticket"></canvas></section>
+<section id="home" class="two"><div><h1>My 2027 vision board</h1><p>Happy New Year! This is our 1 January surprise for you. Make your dream ticket, keep the pictures that feel like you, and save the board to your phone. It takes about five minutes.</p><div class="row"><button class="b p" id="start">Make my board</button></div><p class="note">Your name and photos stay on this device.</p></div><canvas id="hero" width="810" height="1440" role="img" aria-label="Example vision board with photos and a dream ticket"></canvas></section>
 
 <section id="ticket" hidden class="two" style="align-items:start"><div><h2>Your dream ticket</h2><div class="f">
 <label>Name on the ticket<input type="text" id="name" maxlength="24" autocomplete="off" placeholder="Your first name"></label>
+<div><b>My ticket is for</b><div class="seg" id="kinds" role="group" aria-label="My ticket is for" style="margin-top:6px"></div></div>
 <div id="counts" style="display:grid;gap:10px"></div>
-<label>Where I am going<input type="text" id="uni" maxlength="40" autocomplete="off"></label>
+<label><span id="ul">Where I am going</span><input type="text" id="uni" maxlength="40" autocomplete="off"></label>
 <div id="sf"><b>School at Nazarbayev University</b><div class="schools" id="schools"></div></div>
-<label>Exam date, if you know it<input type="date" id="date" min="2026-12-30" max="2028-12-31"></label></div></div>
+<label><span id="dl2">Exam date, if you know it</span><input type="date" id="date" min="2026-12-30" max="2028-12-31"></label></div></div>
 <div style="position:sticky;top:16px"><canvas id="tprev" width="1200" height="640" role="img" aria-label="Your ticket"></canvas><div class="row" style="margin-top:18px"><button class="b p" data-go="pics">Next: pictures</button></div></div></section>
 
 <section id="pics" hidden><input type="file" id="file" accept="image/*" multiple hidden><div id="play"><h2 style="text-align:center">Is this your 2027?</h2><div id="dots" aria-hidden="true"></div><p style="text-align:center" id="left" aria-live="polite"></p><div id="deck"></div><div class="ctr"><button class="b" id="no">Not mine</button><button class="b p" id="yes">Mine</button></div><div class="ctr sm" style="margin-top:12px"><button class="b" id="undo">Undo</button><button class="b" id="all">See all</button><button class="b" id="enough" data-go="wordstep">Done</button></div><div class="ctr" style="margin-top:12px"><button class="b" id="own2">＋ Add my own photo</button></div></div>
@@ -85,6 +86,6 @@ details{margin-top:28px;font-size:13px;color:var(--soft)}summary{min-height:32px
 </main>
 <dialog id="dlg"><h2 style="font-size:26px">Your board is ready</h2><img id="out" alt="Your finished board"><p id="dtext"></p><div class="ctr" style="margin-top:12px"><button class="b p" id="dl">Save</button><button class="b" id="share" hidden>Share</button><button class="b" id="cls">Close</button></div></dialog>
 <div id="msg" role="status" hidden></div>
-<script src="data.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="data.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body></html>

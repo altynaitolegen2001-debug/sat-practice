@@ -1,7 +1,7 @@
 {
 const $=i=>document.getElementById(i),NU='Nazarbayev University',IELTS=/[?&]t=ielts\b/.test(location.search),KEY='nu-vision-2027'+(IELTS?'-ielts':''),MAX=20,WMAX=8;
 const FM={story:['Story',1080,1920],wall:['Phone wallpaper',1170,2532],a4:['A4 print',1654,2339],ticket:['Ticket only',1080,1080]};
-const S=Object.assign({step:'home',name:'',tests:{nuet:180,sat:1400,ielts:7},on:IELTS?{nuet:0,sat:0,ielts:1}:{nuet:1,sat:0,ielts:1},uni:NU,school:'',date:'',yes:[],seen:[],own:[],words:[],fmt:'story',ly:'mosaic',bg:0,seed:1,ov:{}},(()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch{}})()||{});
+const S=Object.assign({step:'home',name:'',tests:{nuet:180,sat:1400,ielts:7},on:IELTS?{nuet:0,sat:0,ielts:1}:{nuet:1,sat:0,ielts:1},kind:'uni',dream:{},uni:NU,school:'',date:'',yes:[],seen:[],own:[],words:[],fmt:'story',ly:'mosaic',bg:0,seed:1,ov:{}},(()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch{}})()||{});
 let tm;const save=()=>{clearTimeout(tm);tm=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}},200)};
 self.claude?.hot?.snapshot?.(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{};return{}});
 const say=t=>{$('msg').textContent=t;$('msg').hidden=false;clearTimeout(say.t);say.t=setTimeout(()=>$('msg').hidden=true,3200)};
@@ -23,21 +23,22 @@ function fit(c,t,font,size,max){do c.font=font.replace('$',size);while(c.measure
 function contain(c,im,x,y,w,h){const k=Math.min(w/im.width,h/im.height);c.drawImage(im,x+(w-im.width*k)/2,y+(h-im.height*k)/2,im.width*k,im.height*k)}
 // ticket drawn in its own 1200x600 space
 function ticket(c,st){
- const ink='#13203f',sch=SCHOOLS.find(s=>s[0]===st.school)||SCHOOLS.at(-1),col=sch[2],R=34,cut=880;
+ const ink='#13203f',sch=SCHOOLS.find(s=>s[0]===st.school)||SCHOOLS.at(-1),K=KINDS.find(k=>k[0]===st.kind&&k[1]&&k[2]),col=K?K[6]:sch[2],R=34,cut=880;
  c.beginPath();c.moveTo(24,0);c.lineTo(cut-R,0);c.arc(cut,0,R,Math.PI,0,true);c.lineTo(1176,0);c.quadraticCurveTo(1200,0,1200,24);c.lineTo(1200,576);c.quadraticCurveTo(1200,600,1176,600);c.lineTo(cut+R,600);c.arc(cut,600,R,0,Math.PI,true);c.lineTo(24,600);c.quadraticCurveTo(0,600,0,576);c.lineTo(0,24);c.quadraticCurveTo(0,0,24,0);
  c.shadowColor='#0004';c.shadowBlur=30;c.shadowOffsetY=10;c.fillStyle='#fff';c.fill();c.shadowColor='transparent';c.save();c.clip();
  c.fillStyle=col;c.fillRect(0,0,1200,104);
  c.fillStyle='#fff';c.textBaseline='middle';c.textAlign='left';c.font='400 50px "Yeseva One"';c.fillText('Dream ticket',44,54);
  c.textAlign='right';c.fillText('2027',1164,54);c.textAlign='left';
- c.fillStyle=ink+'99';c.font='500 25px Onest';c.fillText('Passenger',44,146);c.fillStyle=ink;const n=st.name||'Your name';fit(c,n,'400 $px "Yeseva One"',66,790);c.fillText(n,44,196);
- const nu=st.uni===NU,L=nu&&got('logo-nu'),E=nu&&st.school&&got('logo-'+st.school);if(L)c.drawImage(L,44,234,400,400*L.height/L.width);else{c.fillStyle=ink+'99';c.font='500 25px Onest';c.fillText('Going to',44,256);c.fillStyle=ink;fit(c,st.uni||NU,'700 $px Onest',44,790);c.fillText(st.uni||NU,44,302)}
+ c.fillStyle=ink+'99';c.font='500 25px Onest';c.fillText(K&&K[0]!=='trip'?'Name':'Passenger',44,146);c.fillStyle=ink;const n=st.name||'Your name';fit(c,n,'400 $px "Yeseva One"',66,790);c.fillText(n,44,196);
+ const nu=!K&&st.uni===NU,dest=K?st.dream?.[K[0]]||K[4]:st.uni||NU,L=nu&&got('logo-nu'),E=nu&&st.school&&got('logo-'+st.school);if(L)c.drawImage(L,44,234,400,400*L.height/L.width);else{c.fillStyle=ink+'99';c.font='500 25px Onest';c.fillText(K?K[3]:'Going to',44,256);c.fillStyle=ink;fit(c,dest,'700 $px Onest',44,790);c.fillText(dest,44,302)}
  if(nu&&st.school){const t=sch[1];fit(c,t,'500 $px Onest',32,790);c.fillStyle=col;c.fillText(t,44,362)}
- const T=TESTS.filter(t=>st.on[t[0]]),w=800/Math.max(1,T.length);
+ if(K){c.fillStyle=col;fit(c,K[5],'400 $px "Yeseva One"',150,790);c.fillText(K[5],44,470)}
+ const T=K?[]:TESTS.filter(t=>st.on[t[0]]),w=800/Math.max(1,T.length);
  T.forEach((t,i)=>{const x=44+i*w,v=t[0]==='ielts'?(+st.tests.ielts).toFixed(1):''+st.tests[t[0]];c.fillStyle=ink+'99';c.font='500 27px Onest';c.fillText(t[1]+' target',x,424);c.fillStyle=ink;const s=T.length===3?82:104;c.font=`400 ${s}px "Yeseva One"`;c.fillText(v,x,506);const q=c.measureText(v).width;c.fillStyle=ink+'77';c.font='500 26px Onest';if(q+90<w)c.fillText(t[6],x+q+8,530)});
  c.strokeStyle=ink+'55';c.lineWidth=4;c.setLineDash([3,13]);c.lineCap='round';c.beginPath();c.moveTo(cut,R+76);c.lineTo(cut,600-R-8);c.stroke();c.setLineDash([]);
  if(E)contain(c,E,924,122,220,210);else if(L){c.drawImage(L,0,0,L.width*.157,L.height,952,126,164*L.width*.157/L.height*1.25,205)}
  else{c.save();c.translate(1034,222);c.fillStyle=col;c.beginPath();for(let i=0;i<16;i++){const a=i*Math.PI/8,q=i%2?30:i%4?62:88;c.lineTo(Math.sin(a)*q,-Math.cos(a)*q)}c.fill();c.restore()}
- c.fillStyle=ink+'99';c.font='500 25px Onest';c.fillText(st.date?'Exam date':'Seat',916,366);c.fillStyle=ink;let d='Mine';if(st.date){const[y,m,a]=st.date.split('-');d=+a+' '+'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[m-1]+' '+y}fit(c,d,'700 $px Onest',36,250);c.fillText(d,916,406);
+ c.fillStyle=ink+'99';c.font='500 25px Onest';c.fillText(st.date?(K?'Date':'Exam date'):'Seat',916,366);c.fillStyle=ink;let d='Mine';if(st.date){const[y,m,a]=st.date.split('-');d=+a+' '+'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[m-1]+' '+y}fit(c,d,'700 $px Onest',36,250);c.fillText(d,916,406);
  const r=rnd(n.length*77+7);let x=916;c.fillStyle=ink;while(x<1160){const a=2+Math.floor(r()*3)*3;c.fillRect(x,452,Math.min(a,1164-x),108);x+=a+3+Math.floor(r()*3)*3}
  c.restore()}
 
@@ -81,11 +82,14 @@ const STEPS=['home','ticket','pics','wordstep','board'];
 function go(s){if(s==='board'&&!S.yes.length){say('Choose at least one picture first');s='pics'}S.step=s;save();STEPS.forEach(x=>$(x).hidden=x!==s);$('nav').hidden=s==='home';document.querySelectorAll('nav button').forEach(b=>b.dataset.s===s?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));scrollTo(0,0);sel=null;({home:hero,ticket:tick,pics,wordstep:words,board})[s]()}
 document.querySelectorAll('[data-s],[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.s||b.dataset.go));
 $('start').onclick=()=>go('ticket');
-async function hero(){const st={...S,name:'Aru',tests:{nuet:190,sat:1450,ielts:7.5},on:{nuet:1,sat:1,ielts:1},uni:NU,on:IELTS?{ielts:1}:{nuet:1,sat:1,ielts:1},school:'seds',date:'',yes:['nudome','desk','macbook','tokyo','latte','atrium','stars','fireworks','ps5'],words:['I got in','One quiz a day','Dream big'],fmt:'story',ly:'mosaic',bg:0,seed:1,ov:{}};
+async function hero(){const st={...S,kind:'uni',name:'Aru',tests:{nuet:190,sat:1450,ielts:7.5},on:{nuet:1,sat:1,ielts:1},uni:NU,on:IELTS?{ielts:1}:{nuet:1,sat:1,ielts:1},school:'seds',date:'',yes:['nudome','desk','macbook','tokyo','latte','atrium','stars','fireworks','ps5'],words:['I got in','One quiz a day','Dream big'],fmt:'story',ly:'mosaic',bg:0,seed:1,ov:{}};
  await Promise.all([fonts(),logo('nu'),logo('seds'),...st.yes.map(need)]);st.yes=st.yes.filter(got);paint($('hero'),st,810,1440)}
 
 /* ticket step */
-S.uni??=NU;$('uni').value=S.uni;$('uni').oninput=e=>{S.uni=e.target.value.trim()||NU;save();tick()};$('name').value=S.name;$('date').value=S.date;
+S.uni??=NU;S.kind??='uni';S.dream??={};const kd=()=>KINDS.find(k=>k[0]===S.kind)||KINDS[0];$('uni').oninput=e=>{const v=e.target.value.trim();if(S.kind==='uni')S.uni=v||NU;else S.dream[S.kind]=v;save();tick()};
+KINDS.forEach(([id,n])=>{const b=mk('button',{type:'button',textContent:n});b.dataset.k=id;b.onclick=()=>{S.kind=id;save();kind();tick()};$('kinds').append(b)});
+function kind(){const k=kd(),u=k[0]==='uni';document.querySelectorAll('#kinds button').forEach(b=>b.ariaPressed=b.dataset.k===k[0]);$('counts').hidden=!u;$('ul').textContent=u?'Where I am going':k[2];$('uni').value=u?S.uni:S.dream[k[0]]||'';$('uni').placeholder=u?'':k[4];$('dl2').textContent=u?'Exam date, if you know it':'Date, if you know it'}
+kind();$('name').value=S.name;$('date').value=S.date;
 $('name').oninput=e=>{S.name=e.target.value.trim();save();prev()};$('date').oninput=e=>{S.date=e.target.value;save();prev()};
 TESTS.forEach(([k,n,lo,hi,step])=>{const f=v=>k==='ielts'?(+v).toFixed(1):v,out=mk('output',{}),rg=mk('input',{type:'range',min:lo,max:hi,step,id:'r-'+k,ariaLabel:n+' target score'}),ck=mk('input',{type:'checkbox',checked:!!S.on[k],id:'c-'+k});rg.value=S.tests[k];
  const set=v=>{v=Math.min(hi,Math.max(lo,+v));S.tests[k]=v;rg.value=v;out.value=f(v);save();prev()};
@@ -94,11 +98,11 @@ TESTS.forEach(([k,n,lo,hi,step])=>{const f=v=>k==='ielts'?(+v).toFixed(1):v,out=
  rg.oninput=()=>set(rg.value);const tog=()=>{S.on[k]=+ck.checked;row.classList.toggle('off',!ck.checked);save();prev()};ck.onchange=tog;out.value=f(S.tests[k]);row.classList.toggle('off',!S.on[k]);$('counts').append(row)});
 SCHOOLS.forEach(([id,n])=>{const b=mk('button',{type:'button'},n);b.dataset.id=id;if(id)logo(id).then(i=>i&&b.prepend(mk('img',{src:i.src,alt:''})));b.onclick=()=>{S.school=id;save();tick()};$('schools').append(b)});
 function prev(){const c=$('tprev').getContext('2d');c.clearRect(0,0,1200,640);c.save();c.translate(18,12);c.scale(.97,.97);ticket(c,S);c.restore()}
-async function tick(){$('sf').hidden=S.uni!==NU;document.querySelectorAll('#schools button').forEach(b=>b.ariaPressed=b.dataset.id===S.school);prev();await Promise.all([fonts(),logo('nu'),S.school&&logo(S.school)]);prev()}
+async function tick(){$('sf').hidden=S.kind!=='uni'||S.uni!==NU;document.querySelectorAll('#schools button').forEach(b=>b.ariaPressed=b.dataset.id===S.school);prev();await Promise.all([fonts(),logo('nu'),S.school&&logo(S.school)]);prev()}
 
 /* cards */
 let album=S.yes.length>=MAX,cat='All';
-const rest=()=>PICS.filter(p=>!S.seen.includes(p.id)&&!S.yes.includes(p.id)&&!BAD.has(p.id));
+const uniCard=p=>['NU','Cities','Study'].includes(p.g),rest=()=>{const l=PICS.filter(p=>!S.seen.includes(p.id)&&!S.yes.includes(p.id)&&!BAD.has(p.id));return S.kind==='uni'?l:[...l.filter(p=>!uniCard(p)),...l.filter(uniCard)]}; // not applying anywhere: university cards come last
 function pics(){$('play').hidden=album;$('album').hidden=!album;album?grid():deck()}
 function dots(){$('dots').replaceChildren(...[...Array(Math.max(9,S.yes.length))].map((_,i)=>{const s=mk('span');const im=S.yes[i]&&got(S.yes[i]);if(S.yes[i]){s.className='on';if(im)s.style.backgroundImage=`url("${im.src}")`;else need(S.yes[i])?.then(()=>S.step==='pics'&&!album&&dots())}return s}));$('dots').scrollLeft=9999}
 async function deck(){dots();const q=rest();if(S.yes.length>=MAX||!q.length){album=true;return pics()}
@@ -167,6 +171,6 @@ async function put(){try{if(host){await host.save({filename:file.name,data:file}
 async function make(k){sel=null;redraw();const c=$('cv'),b=k==='pdf'?await toPdf(c):await blobOf(c,'image/png');file=new File([b],`vision-board-2027-${S.fmt}.${k}`,{type:b.type});if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(file);
  $('out').src=k==='png'?url:c.toDataURL('image/jpeg',.7);$('dl').textContent='Save '+k.toUpperCase();$('dtext').textContent=k==='png'?'On a phone you can also hold the picture and save it to Photos.':'The PDF is one page, ready to print.';let sh=false;try{sh=!host&&navigator.canShare?.({files:[file]})}catch{}$('share').hidden=!sh;$('dlg').showModal()}
 $('png').onclick=()=>make('png');$('pdf').onclick=()=>make('pdf');$('dl').onclick=put;$('cls').onclick=()=>$('dlg').close();$('share').onclick=()=>navigator.share({files:[file]}).catch(()=>0);
-$('credits').textContent=PICS.filter(p=>p.c!==CC0).map(p=>`${p.t}: ${p.c}`).join('. ')+'. Photos were cropped. All other photos are in the public domain (CC0).'+(LOGOS?' The NU logo and school emblems belong to Nazarbayev University.':'')+' This page is made by Brilliant and is not an official page of Nazarbayev University.';
+$('credits').textContent=PICS.filter(p=>p.c!==CC0&&p.c!==UNS).map(p=>`${p.t}: ${p.c}`).join('. ')+`. ${PICS.filter(p=>p.c===UNS).map(p=>p.t).join(', ')}: Unsplash. Photos were cropped. All other photos are in the public domain (CC0).`+(LOGOS?' The NU logo and school emblems belong to Nazarbayev University.':'')+' This page is made by Brilliant and is not an official page of Nazarbayev University.';
 go(S.step)
 }
