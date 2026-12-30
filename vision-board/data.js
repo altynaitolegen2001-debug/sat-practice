@@ -15,6 +15,7 @@ const CC0='public domain', UNS='Unsplash', PICS=[
 ['money','Success','Earn my first million',50,50,UNS],
 ['macbook','Things','A MacBook for uni',50,50,CC0],
 ['stars','Success','Dream bigger',50,70,CC0],
+['mecca','Travel','Go to Mecca',50,66,UNS],
 ['nufront','NU','Move to the NU campus',45,45,'Nazarbayev University media resources'],
 ['gym','Life','Get stronger',50,55,UNS],
 ['camry','Things','My own Camry',45,55,UNS],
