@@ -93,7 +93,7 @@ h1{font-size:clamp(30px,4vw,44px);font-weight:800;line-height:1.05}
 <li><b>New weeks</b>Every Monday everyone starts again from zero. Titles are counted from what is possible that week.</li></ul></section>
 </main></div>
 <script>(async()=>{const API="https://script.google.com/macros/s/AKfycbwL-yDE1fxh4UmAqJCUy2AZJg0WJaVBZtN-fatjA70RFlryTXA4iBsK7t5pIJgWT1-B/exec",ld=document.getElementById("ld");ld.querySelector("img").src=document.querySelector(".logo img").src;
-const VER="69df20bb",newer=Promise.race([new Promise(z=>setTimeout(z,3000)),fetch("version.txt?"+Date.now(),{cache:"no-store"}).then(x=>x.ok?x.text():VER).then(v=>{v=v.trim();if(/^[0-9a-f]{8}$/.test(v)&&v!==VER&&!location.search.includes(v)){location.replace("?v="+v);return new Promise(()=>{})}}).catch(()=>{})]);
+const VER="3ad88525",newer=Promise.race([new Promise(z=>setTimeout(z,3000)),fetch("version.txt?"+Date.now(),{cache:"no-store"}).then(x=>x.ok?x.text():VER).then(v=>{v=v.trim();if(/^[0-9a-f]{8}$/.test(v)&&v!==VER&&!location.search.includes(v)){location.replace("?v="+v);return new Promise(()=>{})}}).catch(()=>{})]);
 const old=()=>{try{return JSON.parse(localStorage.getItem("il-data"))}catch(e){return null}},keep=x=>{try{localStorage.setItem("il-data",JSON.stringify(x))}catch(e){}};
 const net=()=>fetch(API+"?league=ielts").then(x=>x.json()).then(x=>{if(!x.D||!x.D.weeks)throw 0;keep(x);return x}),late=ms=>new Promise(z=>setTimeout(z,ms));
 const load=async()=>{const c=old(),n=net();n.catch(()=>{});try{return await(c?Promise.race([n,late(8000).then(()=>c)]):n)}catch(e){if(c)return c;await late(1500);return net()}};
@@ -104,7 +104,7 @@ const $=i=>document.getElementById(i),E=s=>String(s).replace(/[&<>"']/g,c=>"&#"+
 const P=[["Mock test","p",150,"#ffc83d"],["Daily Challenges","t",100,"#ff7a59"],["Pre-IELTS tasks","k",50,"#4cc9f0"],["Writing","w",80,"#c58bff"],["Homework","h",60,"#5fe08f"],["Attendance","v",30,"#f4efd2"],["Lecture activity","l",30,"#ff9ecb"],["Bonus","a",50,"#b6e04a"]];
 const R=[[.7,"Legend","#ffc83d","#1b1503"],[.5,"Master","#d93a8c","#fff"],[.35,"Challenger","#8a5cd6","#fff"],[.15,"Explorer","#2f8fd0","#fff"],[0,"Rookie","#1f8f63","#fff"]];
 const gem=(t,c,f="#fff")=>`<svg class="gem" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 2 92 26 92 74 50 98 8 74 8 26z" fill="${c}"/><path d="M50 2 92 26 50 50z" fill="#fff" opacity=".3"/><path d="M50 2 8 26 50 50z" fill="#fff" opacity=".15"/><path d="M92 74 50 98 50 50z" fill="#000" opacity=".25"/><path d="M8 74 50 98 50 50z" fill="#000" opacity=".12"/>${t.length<4?`<text x="50" y="62" text-anchor="middle" font-size="34" font-weight="800" fill="${f}">${E(t)}</text>`:t}</svg>`;
-const ini=n=>n.split(" ").map(x=>x[0]).join("").slice(0,2),av=s=>gem(okA(AV[s.n])?face(AV[s.n]):ini(s.n),s.r[2],s.r[3]);
+const ini=n=>n.replace(/ \(.*/,"").split(" ").map(x=>x[0]).join("").slice(0,2),av=s=>gem(okA(AV[s.n])?face(AV[s.n]):ini(s.n),s.r[2],s.r[3]);
 const I={quiz:'<path d="M54 22 32 54h15l-5 24 24-34H51z" fill="#fff"/>',cup:'<path d="M32 26h36v14c0 12-7 19-14 21v7h10v7H36v-7h10v-7c-7-2-14-9-14-21z" fill="#fff"/>',up:'<path d="M50 24 72 50H58v24H42V50H28z" fill="#fff"/>',star:'<path d="M50 22l8 18 20 2-15 13 5 20-18-11-18 11 5-20-15-13 20-2z" fill="#fff"/>',book:'<path d="M26 30c10-3 18-1 22 3v38c-4-4-12-6-22-3zM74 30c-10-3-18-1-22 3v38c4-4 12-6 22-3z" fill="#fff"/>',check:'<path d="M28 52l8-8 10 10 20-22 8 8-28 30z" fill="#fff"/>'};
 const ic=k=>`<svg viewBox="20 20 60 60" aria-hidden="true">${I[k].replace('fill="#fff"','')}</svg>`;
 $("nav").innerHTML=[["home","Dashboard","star"],["profile","My profile","check"],["work","My practice","quiz"],["awards","Awards","cup"],["table","League table","up"],["rules","How to score","book"]].map(n=>`<a href="#${n[0]}">${ic(n[2])}${n[1]}</a>`).join("");
@@ -113,7 +113,7 @@ $("tl").innerHTML=R.map(r=>`<li>${gem("",r[2])}${r[1]}<span>${r[0]?Math.round(r[
 const B=[["Practice Machine","Do 5 online tasks in a week",I.quiz,"#d93a8c",s=>s.z>=5],["Perfect Score","All answers right in a task",I.star,"#e8862a",s=>s.full],["Homework Hero","100% homework, 2+ lessons",I.book,"#1f8f63",s=>s.h===60&&s.les>1],["Never Miss","100% attendance, 2+ lessons",I.check,"#188366",s=>s.v===30&&s.les>1],["Level Up","Beat your previous mock",I.up,"#1e8f88",s=>s.jump>0]];
 let w=0,me=null,cur=[];try{me=localStorage.getItem("il-me")}catch(e){}
 for(const W of D.weeks){W.max=P.reduce((a,p)=>a+(W.open.includes(p[1])?p[2]:0),0);for(const s of W.students){s.sum=P.reduce((a,p)=>a+(s[p[1]]||0),0);s.jump=W.mock&&s.p>0&&s.m.length>1?s.m.at(-1)-s.m.at(-2):0;s.r=R.find(r=>s.sum/W.max>=r[0])}
-W.students.sort((a,b)=>b.sum-a.sum||b.z-a.z||a.n.localeCompare(b.n));W.students.forEach((s,i)=>s.k0=i+1)}
+W.students.sort((a,b)=>b.sum-a.sum||b.z-a.z||a.n.localeCompare(b.n));W.students.forEach(s=>s.k0=W.students.findIndex(x=>x.sum===s.sum)+1)}
 $("tabs").innerHTML=D.weeks.map((x,i)=>`<button type="button" id="w${i}">${i?"Last week":"This week"}</button>`).join("");
 D.weeks.forEach((x,i)=>$("w"+i).onclick=()=>{w=i;draw()});
 $("key").innerHTML=P.map(p=>`<span><i style="background:${p[3]}"></i>${p[0]}</span>`).join("");
@@ -131,7 +131,7 @@ const lo=Math.min(...s.s.filter(Boolean)),k=["Listening","Reading","Writing","Sp
 $("plan").innerHTML=k.map((x,i)=>`<div class="pt op ${s.s[i]===lo?"c":""}"><h3>${x}<b style="float:right">${s.s[i]?s.s[i].toFixed(1):"–"}</b></h3><div class="xp"><i style="width:${s.s[i]/9*100}%"></i></div><span class="mut">${s.s[i]===lo?"Lowest band, start here":s.s[i]?"out of 9":"Not taken"}</span></div>`).join("")}
 function draw(){const W=D.weeks[w],S=W.students;D.weeks.forEach((x,i)=>$("w"+i).setAttribute("aria-pressed",i===w));
 $("when").textContent=`${W.label}. `+(w?"Last week":`Updated ${D.updated}`)+(W.next&&!w?`. Next mock test: ${W.next}`:"");
-$("pod").innerHTML=[1,0,2].map(i=>{const s=S[i];return s?`<div class="pl">${av(s)}<b>${E(s.n)}</b><div class="blk" style="height:${[104,82,68][i]}px;background:linear-gradient(${["#ffe07a,#f5b81f","#e6fcf6,#68cdb4","#ffc48a,#e07f36"][i]})">${i+1}<small>${s.sum} pts</small></div></div>`:"<div></div>"}).join("");
+$("pod").innerHTML=[1,0,2].map(i=>{const s=S[i];return s?`<div class="pl">${av(s)}<b>${E(s.n)}</b><div class="blk" style="height:${[104,82,68][i]}px;background:linear-gradient(${["#ffe07a,#f5b81f","#e6fcf6,#68cdb4","#ffc48a,#e07f36"][i]})">${s.k0}<small>${s.sum} pts</small></div></div>`:"<div></div>"}).join("");
 if(!names.includes(me))me=S[0].n;$("who").value=me;const s=S.find(x=>x.n===me),none=$("xp").parentNode.parentNode;none.hidden=!s;
 if(s){const up=S[s.k0-2],nx=R[R.indexOf(s.r)-1];
 $("hero").innerHTML=av(s)+`<div><b>${E(s.n)}</b><span class="ttl" style="background:${s.r[2]};color:${s.r[3]}">${s.r[1]}</span>${avbtn()}</div>`;
@@ -152,7 +152,7 @@ a=top(x=>x.dc.ok);a&&A.push(["Daily Hero",a[0],a[1]+" right answers in Daily Cha
 const h=S.filter(B[2][4]).length;h&&A.push(["Homework Heroes",[h+(h>1?" students":" student")],"100% homework",I.book,"#1f8f63"]);
 const nm=x=>x.length>3?x.length+" students":x.join(", ");
 $("aws").innerHTML=A.map(x=>`<li>${gem(x[3],x[4])}<div><b>${E(nm(x[1]))}</b><span class="mut">${x[0]}, ${x[2]}</span></div></li>`).join("");
-$("news").innerHTML=[[`${S[0].n} leads the league with ${S[0].sum} points`,"Top","#188366"],...(ga.length?[[`Group ${ga[0][0]} leads the group battle`,"Groups","#1e8f88"]]:[]),...A.slice(0,3).map(x=>[`${nm(x[1])}: ${x[2]}`,x[0],x[4]==="#e8a21a"?"#8f5f00":x[4]==="#e8862a"?"#a8520a":x[4]])].map(n=>`<span>${E(n[0])}<em style="background:${n[2]}">${n[1]}</em></span>`).join("");
+$("news").innerHTML=[[(q=>q>1?`${q} students share first place with ${S[0].sum} points`:`${S[0].n} leads the league with ${S[0].sum} points`)(S.filter(x=>x.k0===1).length),"Top","#188366"],...(ga.length?[[`Group ${ga[0][0]} leads the group battle`,"Groups","#1e8f88"]]:[]),...A.slice(0,3).map(x=>[`${nm(x[1])}: ${x[2]}`,x[0],x[4]==="#e8a21a"?"#8f5f00":x[4]==="#e8862a"?"#a8520a":x[4]])].map(n=>`<span>${E(n[0])}<em style="background:${n[2]}">${n[1]}</em></span>`).join("");
 $("list").innerHTML=S.map(s=>`<li class="${s.n===me?"on":""}"><span class="k">${s.k0}</span>${av(s)}<div class="nm"><b>${E(s.n)}</b><span>${s.r[1]}${s.z?`, ${[s.dc.n&&s.dc.n+" daily",s.pc.n&&s.pc.n+" Pre-IELTS"].filter(Boolean).join(" + ")}`:""}</span></div><div class="bar">${P.map(p=>`<i style="width:${(s[p[1]]||0)/W.max*100}%;background:${p[3]}"></i>`).join("")}</div><span class="s">${s.sum}</span></li>`).join("")}
 $("who").onchange=e=>{if(!e.target.value)return pick();none=0;me=e.target.value;try{localStorage.setItem("il-me",me)}catch(x){}draw();pick()};
 const ridge=(pts,c1,c2)=>{let o="";for(let i=0;i<pts.length-1;i++){const [x,y]=pts[i],[u,v]=pts[i+1],pk=y>v;o+=`<polygon points="${x},${y} ${u},${v} ${u},360 ${x},360" fill="${pk?c1:c2}"/>`}return o};
