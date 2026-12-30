@@ -23,7 +23,7 @@ function fit(c,t,font,size,max){do c.font=font.replace('$',size);while(c.measure
 function contain(c,im,x,y,w,h){const k=Math.min(w/im.width,h/im.height);c.drawImage(im,x+(w-im.width*k)/2,y+(h-im.height*k)/2,im.width*k,im.height*k)}
 // ticket drawn in its own 1200x600 space
 function ticket(c,st){
- const ink='#2b1026',sch=SCHOOLS.find(s=>s[0]===st.school)||SCHOOLS.at(-1),col=sch[2],R=34,cut=880;
+ const ink='#13203f',sch=SCHOOLS.find(s=>s[0]===st.school)||SCHOOLS.at(-1),col=sch[2],R=34,cut=880;
  c.beginPath();c.moveTo(24,0);c.lineTo(cut-R,0);c.arc(cut,0,R,Math.PI,0,true);c.lineTo(1176,0);c.quadraticCurveTo(1200,0,1200,24);c.lineTo(1200,576);c.quadraticCurveTo(1200,600,1176,600);c.lineTo(cut+R,600);c.arc(cut,600,R,0,Math.PI,true);c.lineTo(24,600);c.quadraticCurveTo(0,600,0,576);c.lineTo(0,24);c.quadraticCurveTo(0,0,24,0);
  c.shadowColor='#0004';c.shadowBlur=30;c.shadowOffsetY=10;c.fillStyle='#fff';c.fill();c.shadowColor='transparent';c.save();c.clip();
  c.fillStyle=col;c.fillRect(0,0,1200,104);
@@ -69,10 +69,10 @@ function paint(cv,st,W,H,sel){
  fit(c,t,'400 $px "Yeseva One"',Math.round(W*.115),W*.9);c.fillText(t,W/2,st.fmt==='wall'?H*.258:W*.112);
  const L=layout(st,W,H);
  for(const o of L){if(o.t==='word')wordSize(c,o,W);c.save();c.translate(o.cx,o.cy);c.rotate(o.r);c.scale(o.s,o.s);const x=-o.w/2,y=-o.h/2;
-  if(o.t==='pic'){const p=pic(o.k)||{};if(o.cap){c.shadowColor='#0005';c.shadowBlur=W*.018;c.shadowOffsetY=W*.006;c.fillStyle='#fff';c.fillRect(x,y,o.w,o.h);c.shadowColor='transparent';const b=o.w*.055,q=o.h*.15;cover(c,got(o.k),p,x+b,y+b,o.w-2*b,o.h-b-q);if(p.t){c.fillStyle='#2b1026';fit(c,p.t,'600 $px Caveat',Math.round(o.w*.115),o.w*.84);c.fillText(p.t,0,o.h/2-q/2)}}else cover(c,got(o.k),p,x,y,o.w,o.h)}
+  if(o.t==='pic'){const p=pic(o.k)||{};if(o.cap){c.shadowColor='#0005';c.shadowBlur=W*.018;c.shadowOffsetY=W*.006;c.fillStyle='#fff';c.fillRect(x,y,o.w,o.h);c.shadowColor='transparent';const b=o.w*.055,q=o.h*.15;cover(c,got(o.k),p,x+b,y+b,o.w-2*b,o.h-b-q);if(p.t){c.fillStyle='#13203f';fit(c,p.t,'600 $px Caveat',Math.round(o.w*.115),o.w*.84);c.fillText(p.t,0,o.h/2-q/2)}}else cover(c,got(o.k),p,x,y,o.w,o.h)}
   else if(o.t==='ticket'){const k=o.w/1200;c.translate(x,y);c.scale(k,k);ticket(c,st);c.scale(1/k,1/k);c.translate(-x,-y)}
-  else{const z=o.i%3,f=z===0?B[4]:z===1?'#ffffff':B[3];c.shadowColor='#0004';c.shadowBlur=W*.012;c.shadowOffsetY=W*.004;c.fillStyle=f;c.beginPath();const j=W*.005;c.moveTo(x,y+j);c.lineTo(x+o.w-j,y);c.lineTo(x+o.w,y+o.h-j);c.lineTo(x+j,y+o.h);c.fill();c.shadowColor='transparent';const l=parseInt(f.slice(1).padEnd(6,f.slice(1)),16);c.fillStyle=((l>>16)*.3+(l>>8&255)*.59+(l&255)*.11)>150?'#2b1026':'#fff';c.textAlign='center';c.textBaseline='middle';c.font=o.f.replace('$',o.fs);c.fillText(o.txt,0,o.fs*.04)}
-  if(sel===o.k){c.strokeStyle='#c2185b';c.lineWidth=W*.008/o.s;c.setLineDash([W*.02,W*.012]);c.strokeRect(x,y,o.w,o.h)}
+  else{const z=o.i%3,f=z===0?B[4]:z===1?'#ffffff':B[3];c.shadowColor='#0004';c.shadowBlur=W*.012;c.shadowOffsetY=W*.004;c.fillStyle=f;c.beginPath();const j=W*.005;c.moveTo(x,y+j);c.lineTo(x+o.w-j,y);c.lineTo(x+o.w,y+o.h-j);c.lineTo(x+j,y+o.h);c.fill();c.shadowColor='transparent';const l=parseInt(f.slice(1).padEnd(6,f.slice(1)),16);c.fillStyle=((l>>16)*.3+(l>>8&255)*.59+(l&255)*.11)>150?'#13203f':'#fff';c.textAlign='center';c.textBaseline='middle';c.font=o.f.replace('$',o.fs);c.fillText(o.txt,0,o.fs*.04)}
+  if(sel===o.k){c.strokeStyle='#1f55d8';c.lineWidth=W*.008/o.s;c.setLineDash([W*.02,W*.012]);c.strokeRect(x,y,o.w,o.h)}
   c.restore();c.textAlign='center'}
  return L}
 
@@ -122,8 +122,9 @@ function grid(){$('acount').textContent=`${S.yes.length} of ${MAX} chosen. Tap t
  const L=[...S.own,...PICS].filter(p=>!BAD.has(p.id)&&(cat==='All'||(cat==='Chosen'?S.yes.includes(p.id):p.g===cat)));
  const old=new Map([...$('grid').children].map(b=>[b.dataset.id,b]));
  $('grid').replaceChildren(...L.map(p=>{let b=old.get(p.id);if(!b){const i=mk('img',{alt:''});b=mk('button',{type:'button'},i,mk('span',{textContent:p.t||'My photo'}));b.dataset.id=p.id;b.onclick=()=>flip(p.id);need(p.id).then(m=>m?i.src=m.src:b.remove())}b.ariaPressed=S.yes.includes(p.id);return b}))}
-$('own').onclick=()=>{if(S.yes.length>=MAX)return say(`${MAX} is the limit. Take one off, then add your photo.`);if(S.own.length>=4)return say('Four own photos is the limit.');$('file').click()};
-$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const i=new Image();i.src=URL.createObjectURL(f);await i.decode();const k=Math.min(1,900/Math.max(i.width,i.height)),c=mk('canvas',{width:i.width*k,height:i.height*k});c.getContext('2d').drawImage(i,0,0,c.width,c.height);const id='own'+Date.now();S.own.push({id,g:'Mine',t:'',x:50,y:45,src:c.toDataURL('image/jpeg',.82)});await need(id);cat='All';flip(id);say('Your photo is on the board')}catch{say('This file did not open. Try a JPG or PNG photo.')}};
+const OWNMAX=6,ownFull=()=>{if(S.own.length>=OWNMAX){const i=S.own.findIndex(p=>!S.yes.includes(p.id));if(i<0)return true;S.own.splice(i,1)}return false};$('own').onclick=$('own2').onclick=()=>{if(S.yes.length>=MAX)return say(`${MAX} is the limit. Take one off, then add your photo.`);if(ownFull())return say(`${OWNMAX} own photos is the limit. Take one off in See all first.`);$('file').click()};
+$('file').onchange=async e=>{const fs=[...e.target.files];e.target.value='';let n=0,bad=0,full=0;for(const f of fs){if(S.yes.length>=MAX||ownFull()){full=1;break}const u=URL.createObjectURL(f);try{const i=new Image();i.src=u;await i.decode();const k=Math.min(1,900/Math.max(i.width,i.height)),c=mk('canvas',{width:i.width*k,height:i.height*k});c.getContext('2d').drawImage(i,0,0,c.width,c.height);const id='own'+Date.now()+n;S.own.push({id,g:'Mine',t:'',x:50,y:45,src:c.toDataURL('image/jpeg',.82)});await need(id);S.yes.push(id);S.seen.push(id);S.ov={};n++}catch{bad=1}URL.revokeObjectURL(u)}
+ if(n){save();if(album)cat='All';if(S.step==='pics')pics()}if(fs.length)say(full?`${n} added. ${S.own.length>=OWNMAX?OWNMAX+' own photos':MAX+' pictures'} is the limit.`:bad?'One file did not open. Try a JPG or PNG photo.':n>1?`${n} photos are on your board`:'Your photo is on your board')};
 
 /* words */
 function words(){$('wcount').textContent=`${S.words.length} of ${WMAX} chosen`;$('words').replaceChildren(...[...WORDS,...S.words.filter(w=>!WORDS.includes(w))].map(w=>{const b=mk('button',{type:'button',textContent:w,ariaPressed:S.words.includes(w)});b.onclick=()=>addW(w);return b}))}

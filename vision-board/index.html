@@ -4,7 +4,7 @@
 <meta name="claude:search" content="A vision board maker for students. Set target NUET, SAT and IELTS scores on a dream ticket, sort photo cards into Mine or Not mine, pick words, arrange the collage and save it as a PNG or PDF. Soft pink page, large photo collage. Also: wish map, dream board, goal poster maker.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Onest:wght@400;500;600;700&family=Yeseva+One&display=swap">
 <style>
-:root{color-scheme:light;--bg:#f6dfe5;--ink:#3a1230;--soft:#7a4a68;--card:#fff;--hot:#c2185b;--sun:#ffe08a;--line:#e3b9c8}
+:root{color-scheme:light;--bg:#d6e6fb;--ink:#0f2454;--soft:#42568a;--card:#fff;--hot:#1f55d8;--sun:#ffe08a;--line:#a9c3ea}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Onest,system-ui,sans-serif;overflow-x:clip}
 h1,h2{font:400 clamp(32px,5vw,52px)/1.05 "Yeseva One",Georgia,serif;margin:0;text-wrap:balance}h2{font-size:clamp(28px,4vw,38px)}
@@ -12,14 +12,14 @@ p{margin:0}button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 .b{min-height:48px;padding:0 22px;border-radius:99px;border:2px solid var(--ink);background:none;font-weight:600}
-.b:hover{background:#fff8}.b.p{background:var(--ink);color:#fff}.b.p:hover{background:#5a1f4b}.b:disabled{opacity:.4;cursor:default}
+.b:hover{background:#fff8}.b.p{background:var(--ink);color:#fff}.b.p:hover{background:#23407f}.b:disabled{opacity:.4;cursor:default}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 main{max-width:1160px;margin:auto;padding:14px 16px 40px}
 nav{max-width:1160px;margin:auto;padding:12px 16px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 nav button{border:0;background:none;border-bottom:4px solid var(--line);min-height:44px;font-weight:600;color:var(--soft);padding:0}
 nav button[aria-current=step]{border-color:var(--hot);color:var(--ink)}nav button:disabled{opacity:.5;cursor:default}
 .two{display:grid;gap:24px;align-items:center}@media(min-width:860px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px}}
-#home{min-height:92vh;padding-block:20px}#home canvas{max-height:78vh;width:auto;max-width:100%;margin:auto;display:block;border-radius:10px;box-shadow:0 18px 40px #3a123033}
+#home{min-height:92vh;padding-block:20px}#home canvas{max-height:78vh;width:auto;max-width:100%;margin:auto;display:block;border-radius:10px;box-shadow:0 18px 40px #0f245433}
 #home p{margin:16px 0 24px;font-size:18px;max-width:34em}.note{color:var(--soft);font-size:14px}
 label{font-weight:600;display:block}input[type=text],input[type=date],select{width:100%;min-height:48px;border:2px solid var(--line);border-radius:12px;background:#fff;padding:0 14px;font-size:16px;margin-top:4px}
 .f{display:grid;gap:16px;margin-top:18px}
@@ -28,13 +28,13 @@ label{font-weight:600;display:block}input[type=text],input[type=date],select{wid
 .count .st{display:flex;align-items:center;gap:6px}.count .st button{width:44px;height:44px;border-radius:50%;border:0;background:var(--sun);font-size:22px;font-weight:700;line-height:1}
 .count output{font:400 32px/1 "Yeseva One",serif;min-width:2.6em;text-align:center}.count label{display:flex;gap:10px;align-items:center;min-height:44px}.count label input{width:22px;height:22px;accent-color:var(--hot);margin:0}
 .count.off{background:#fff7}.count.off .st,.count.off input[type=range]{display:none}
-#tprev{width:100%;display:block;filter:drop-shadow(0 12px 18px #3a123030)}
+#tprev{width:100%;display:block;filter:drop-shadow(0 12px 18px #0f245430)}
 .schools{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:6px}
 .schools button{min-height:58px;border:2px solid var(--line);background:#fff;border-radius:12px;padding:6px 10px;font-size:14px;line-height:1.2;font-weight:500;text-align:left;display:flex;gap:9px;align-items:center}
-.schools img{width:30px;height:38px;object-fit:contain;flex:none}.schools [aria-pressed=true]{border-color:var(--hot);background:#fff0f5;font-weight:600}
+.schools img{width:30px;height:38px;object-fit:contain;flex:none}.schools [aria-pressed=true]{border-color:var(--hot);background:#eaf2ff;font-weight:600}
 #deck{position:relative;width:min(100%,400px);aspect-ratio:4/5;margin:14px auto;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.pc{position:absolute;inset:0;background:#fff;padding:12px 12px 0;border-radius:6px;box-shadow:0 8px 24px #3a123033;display:flex;flex-direction:column;cursor:grab}
-.pc img{flex:1;width:100%;min-height:0;object-fit:cover;pointer-events:none;background:#eed}.pc b{font:600 29px/1.05 Caveat,cursive;text-align:center;height:76px;display:grid;place-items:center}
+.pc{position:absolute;inset:0;background:#fff;padding:12px 12px 0;border-radius:6px;box-shadow:0 8px 24px #0f245433;display:flex;flex-direction:column;cursor:grab}
+.pc img{flex:1;width:100%;min-height:0;object-fit:cover;pointer-events:none;background:#dde6f2}.pc b{font:600 29px/1.05 Caveat,cursive;text-align:center;height:76px;display:grid;place-items:center}
 .pc:nth-child(1){transform:rotate(-3deg)}
 .pc i{position:absolute;top:28px;padding:6px 16px;border-radius:99px;font-style:normal;font-weight:700;opacity:0;font-size:20px}.pc .y{left:24px;background:var(--hot);color:#fff}.pc .n{right:24px;background:#fff;color:var(--ink)}
 .ctr{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}.ctr .b{min-width:130px;background-color:#fff}.sm .b{min-width:96px;padding:0 16px}.ctr .b.p{background:var(--hot);border-color:var(--hot)}
@@ -43,14 +43,14 @@ label{font-weight:600;display:block}input[type=text],input[type=date],select{wid
 #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:6px}
 #grid button{border:0;background:#fff;padding:6px 6px 0;border-radius:4px;position:relative;font:600 19px/1 Caveat,cursive}#grid img{width:100%;aspect-ratio:1;object-fit:cover;display:block}#grid span{display:grid;place-items:center;height:44px}
 #grid [aria-pressed=true]{outline:4px solid var(--hot)}#grid [aria-pressed=true]::after{content:"✓";position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:50%;background:var(--hot);color:#fff;font:700 18px/30px Onest}
-#words{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}#words button{border:0;background:#fff;min-height:50px;padding:0 18px;font:400 21px/1.1 "Yeseva One",serif;border-radius:2px;box-shadow:0 3px 8px #3a12301f}#words button:nth-child(3n){font:600 27px/1 Caveat,cursive}#words button:nth-child(5n+2){background:var(--sun)}#words [aria-pressed=true]{background:var(--hot)!important;color:#fff}
+#words{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}#words button{border:0;background:#fff;min-height:50px;padding:0 18px;font:400 21px/1.1 "Yeseva One",serif;border-radius:2px;box-shadow:0 3px 8px #0f24541f}#words button:nth-child(3n){font:600 27px/1 Caveat,cursive}#words button:nth-child(5n+2){background:var(--sun)}#words [aria-pressed=true]{background:var(--hot)!important;color:#fff}
 #bd{display:grid;gap:18px}@media(min-width:860px){#bd{grid-template-columns:minmax(0,1fr) 360px;align-items:start}}
-#stage{text-align:center}#cv{max-width:100%;max-height:min(78vh,900px);touch-action:pan-y;box-shadow:0 14px 36px #3a123040;border-radius:6px;cursor:grab}#cv.sel{touch-action:none}
+#stage{text-align:center}#cv{max-width:100%;max-height:min(78vh,900px);touch-action:pan-y;box-shadow:0 14px 36px #0f245440;border-radius:6px;cursor:grab}#cv.sel{touch-action:none}
 .pn{display:grid;gap:14px;align-content:start}.pn fieldset{border:0;margin:0;padding:0}.pn legend{font-weight:600;padding:0;margin-bottom:6px}
 .seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto;min-height:46px;border:2px solid var(--line);background:#fff;border-radius:12px;padding:0 12px;font-weight:500}.seg [aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:#fff}
 .seg .sw{flex:0 0 46px;border-radius:50%;padding:0;border:3px solid #fff}.seg .sw[aria-pressed=true]{border-color:var(--hot)}
 #tool{background:var(--sun);border-radius:14px;padding:10px}#tool button{min-height:44px;border:0;background:#fff;border-radius:10px;padding:0 12px;font-weight:600}
-dialog{border:0;border-radius:18px;background:#fff;color:var(--ink);padding:18px;max-width:min(94vw,440px);max-height:94vh;text-align:center}dialog::backdrop{background:#3a1230b0}dialog img{max-width:100%;max-height:60vh;margin:10px auto;display:block;box-shadow:0 6px 20px #0003}
+dialog{border:0;border-radius:18px;background:#fff;color:var(--ink);padding:18px;max-width:min(94vw,440px);max-height:94vh;text-align:center}dialog::backdrop{background:#0f2454b0}dialog img{max-width:100%;max-height:60vh;margin:10px auto;display:block;box-shadow:0 6px 20px #0003}
 #msg{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:99px;z-index:9;width:max-content;max-width:92vw}
 details{margin-top:28px;font-size:13px;color:var(--soft)}summary{min-height:32px;cursor:pointer}
 @media(max-width:859px){#home{padding-top:6px}#home canvas{max-height:56vh}}
@@ -68,8 +68,8 @@ details{margin-top:28px;font-size:13px;color:var(--soft)}summary{min-height:32px
 <label>Exam date, if you know it<input type="date" id="date" min="2026-12-30" max="2028-12-31"></label></div></div>
 <div style="position:sticky;top:16px"><canvas id="tprev" width="1200" height="640" role="img" aria-label="Your ticket"></canvas><div class="row" style="margin-top:18px"><button class="b p" data-go="pics">Next: pictures</button></div></div></section>
 
-<section id="pics" hidden><div id="play"><h2 style="text-align:center">Is this your 2027?</h2><div id="dots" aria-hidden="true"></div><p style="text-align:center" id="left" aria-live="polite"></p><div id="deck"></div><div class="ctr"><button class="b" id="no">Not mine</button><button class="b p" id="yes">Mine</button></div><div class="ctr sm" style="margin-top:12px"><button class="b" id="undo">Undo</button><button class="b" id="all">See all</button><button class="b" id="enough" data-go="wordstep">Done</button></div></div>
-<div id="album" hidden><h2>Your pictures</h2><p id="acount" aria-live="polite" style="margin:8px 0"></p><div class="row" style="margin:10px 0"><button class="b" id="own" style="background:#fff">Add my photo</button><button class="b" id="again" style="background:#fff">Back to cards</button></div><div class="chips" id="cats"></div><div id="grid"></div><div class="row" style="margin-top:18px;position:sticky;bottom:12px"><button class="b p" data-go="wordstep" id="pnext">Next: words</button></div><input type="file" id="file" accept="image/*" hidden></div></section>
+<section id="pics" hidden><input type="file" id="file" accept="image/*" multiple hidden><div id="play"><h2 style="text-align:center">Is this your 2027?</h2><div id="dots" aria-hidden="true"></div><p style="text-align:center" id="left" aria-live="polite"></p><div id="deck"></div><div class="ctr"><button class="b" id="no">Not mine</button><button class="b p" id="yes">Mine</button></div><div class="ctr sm" style="margin-top:12px"><button class="b" id="undo">Undo</button><button class="b" id="all">See all</button><button class="b" id="enough" data-go="wordstep">Done</button></div><div class="ctr" style="margin-top:12px"><button class="b" id="own2">＋ Add my own photo</button></div></div>
+<div id="album" hidden><h2>Your pictures</h2><p id="acount" aria-live="polite" style="margin:8px 0"></p><div class="row" style="margin:10px 0"><button class="b" id="own" style="background:#fff">Add my photo</button><button class="b" id="again" style="background:#fff">Back to cards</button></div><div class="chips" id="cats"></div><div id="grid"></div><div class="row" style="margin-top:18px;position:sticky;bottom:12px"><button class="b p" data-go="wordstep" id="pnext">Next: words</button></div></div></section>
 
 <section id="wordstep" hidden><h2>Words for the year</h2><p style="margin-top:8px" id="wcount" aria-live="polite"></p><div id="words"></div><form id="wf" class="row"><label style="flex:1 1 220px;max-width:380px">Or write your own<input type="text" id="wown" maxlength="28" autocomplete="off" placeholder="I got the offer"></label><button class="b" style="align-self:end">Add</button></form><div class="row" style="margin-top:24px"><button class="b p" data-go="board">Show my board</button></div></section>
 
@@ -85,6 +85,6 @@ details{margin-top:28px;font-size:13px;color:var(--soft)}summary{min-height:32px
 </main>
 <dialog id="dlg"><h2 style="font-size:26px">Your board is ready</h2><img id="out" alt="Your finished board"><p id="dtext"></p><div class="ctr" style="margin-top:12px"><button class="b p" id="dl">Save</button><button class="b" id="share" hidden>Share</button><button class="b" id="cls">Close</button></div></dialog>
 <div id="msg" role="status" hidden></div>
-<script src="data.js?v=1"></script>
-<script src="app.js?v=1"></script>
+<script src="data.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body></html>
