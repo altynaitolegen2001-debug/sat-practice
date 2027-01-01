@@ -74,15 +74,16 @@ $('back').onclick=()=>{$('main').classList.remove('open')};
 async function load(){const r=await api({a:'list',token:store.get()});if(r.error){if(r.error==='login')store.set('');return showLogin(r.error==='login'?'':'Сайт не ответил. Попробуйте ещё раз.')}
  take(r);$('login').hidden=true;$('app').hidden=false;cur=(E.find(e=>!e.mine)||{}).id||null;draw()}
 function take(r){E=r.essays;$('me').textContent=r.name}
+const title=e=>e.mine?(e.name||'Без имени'):'Эссе №'+e.n;
 const of=t=>E.filter(e=>t?e.mine:!e.mine);
 function list(){['Новые','Готовые'].forEach((n,i)=>{$('t'+i).textContent=n+' '+of(i).length;$('t'+i).setAttribute('aria-pressed',tab===i)});
- $('list').innerHTML=of(tab).map(e=>`<button class="item" data-id="${esc(e.id)}" aria-current="${e.id===cur}"><b>${esc(e.name||'Без имени')}<i>${e.mine?e.mine.band.toFixed(1):''}</i></b><small>${esc(e.date)} · ${esc(e.lesson)}${e.test?' · тест':''}<br>Оценили учителей: ${e.count}</small></button>`).join('')||`<p class="empty">${tab?'Вы ещё ничего не проверили.':'Новых эссе нет.'}</p>`;
+ $('list').innerHTML=of(tab).map(e=>`<button class="item" data-id="${esc(e.id)}" aria-current="${e.id===cur}"><b>${esc(title(e))}<i>${e.mine?e.mine.band.toFixed(1):''}</i></b><small>${esc(e.date)} · ${esc(e.lesson)}${e.test?' · тест':''}<br>Оценили учителей: ${e.count}</small></button>`).join('')||`<p class="empty">${tab?'Вы ещё ничего не проверили.':'Новых эссе нет.'}</p>`;
  document.querySelectorAll('.item').forEach(b=>b.onclick=()=>{cur=b.dataset.id;flash='';draw();$('main').classList.add('open');scrollTo(0,0)})}
 const band=s=>Math.round(s.reduce((a,b)=>a+b,0)/2)/2;
 function draw(){list();const e=E.find(x=>x.id===cur);$('marks').hidden=!e;
  if(!e){$('essay').innerHTML='<p class="empty">'+(E.length?'Выберите эссе из списка.':'Здесь появятся эссе учеников.')+'</p>';return}
  const n=(e.text.match(/\S+/g)||[]).length;
- $('essay').innerHTML=`<h2>${esc(e.name||'Без имени')}</h2><p class="meta">${esc(e.date)} · ${esc(e.lesson)}${e.ver?' · версия '+esc(e.ver):''} · ${n} слов</p>${e.topic?`<div class="topic"><b>Тема</b>\n${esc(e.topic)}</div>`:''}<div class="text">${esc(e.text)}</div>`;
+ $('essay').innerHTML=`<h2>${esc(title(e))}</h2><p class="meta">${esc(e.date)} · ${esc(e.lesson)}${e.ver?' · версия '+esc(e.ver):''} · ${n} слов</p>${e.topic?`<div class="topic"><b>Тема</b>\n${esc(e.topic)}</div>`:''}<div class="text">${esc(e.text)}</div>`;
  const d=draft[e.id]=draft[e.id]||{s:e.mine?[...e.mine.s]:[0,0,0,0],note:e.mine?e.mine.note:''};
  $('marks').innerHTML=CR.map((c,i)=>`<fieldset><legend>${c[0]}</legend><small>${c[1]}</small><div class="row">${[1,2,3,4,5,6,7,8,9].map(v=>`<button data-c="${i}" data-v="${v}" aria-pressed="${d.s[i]===v}">${v}</button>`).join('')}</div></fieldset>`).join('')+
  `<div class="total"><span>Общий балл</span><output id="band"></output></div><label for="note">Что повлияло на балл (по желанию)</label><textarea id="note" maxlength="3000"></textarea><button class="btn" id="save">${e.mine?'Сохранить изменения':'Поставить балл'}</button><p class="err" id="serr" role="alert" hidden></p><p class="ok" role="status" ${flash?'':'hidden'}>${esc(flash)}</p>`+(e.mine?compare(e):'');
